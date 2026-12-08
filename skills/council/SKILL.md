@@ -66,10 +66,12 @@ Work out the models each time the council runs. Don't rely on names you remember
 
    👑 **Chair:** claude-opus-5.5
 
+   Model calls: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
+
    Skipped: ux (no UI changes), architecture (…)
    ```
 
-   Leave out the "Skipped" line if every seat is seated.
+   Leave out the "Skipped" line if every seat is seated. With s seats, the council makes 2s + 1 model calls, or s + 1 with `--light`. Show the "Model calls" line under the chair line in both cases.
 
 If tier names don't make the order clear, pick the model the tool's own list or description presents as most capable, and say which you chose.
 
@@ -114,6 +116,7 @@ Between stages, show the user only a one-line progress note (for example `Stage 
    - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and the four seats as options (label = resolved model, description = "All areas, deeper on <short emphasis>"). Put "(suggested)" at the end of the labels of the automatic picks.
    - Start the message by saying that every seated reviewer covers the whole target, and that the emphasis only adds depth in one area.
    - In the message, say in one line each why any seats were left out.
+   - End the message with the number of model calls the suggested seats would make (see [Resolving models](#resolving-models)), for example `4 seats: 9 model calls (5 with --light)`.
    - If no question tool is available (for example `copilot -p` or `claude -p`), skip the question and use the automatic picks.
    - If the user selects fewer than 2 seats, apply the minimum-seat rule.
 
