@@ -152,12 +152,14 @@ Anything you could not verify.
 
 Replace `<FOCUS>` with `The user also asked you to focus on: <focus>.` if the user gave a focus, and remove the line otherwise.
 
-How to start each reviewer. Use a read-only agent, so the prompt isn't the only thing stopping a reviewer from changing state. Use the same setup for Stage 2 rankers and the Stage 3 chair:
+How to start each reviewer. Use an agent without file-editing tools, so the prompt isn't the only thing stopping a reviewer from changing state. Use the same setup for Stage 2 rankers and the Stage 3 chair:
 
 - **GitHub Copilot (CLI or app):** use the `task` tool with `agent_type: "explore"` (it has no file-editing tools), `model` set to the seat's resolved model and `reasoning_effort: "high"` (`explore` defaults to low effort). Run all of them in one response so they run in parallel.
-- **Claude Code:** start Anthropic seats with the Task tool (`subagent_type: "Explore"`, `model: "opus"`). For other providers, run their CLIs in parallel background shells from the repo root, using the CLI's read-only options:
-  - `copilot -p "$(cat seat-prompt.md)" --model <model> -s --add-dir <scratch folder> --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > seat-N.md`. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
-  - `codex exec -m <model> -s read-only "$(cat seat-prompt.md)" > seat-N.md`
+- **Claude Code:** start Anthropic seats with the Task tool (`subagent_type: "Explore"`), with `model` set to the seat's resolved model, or the `opus` alias if no specific model was resolved or named. For other providers, run their CLIs in parallel background shells, using the CLI's read-only options. Run them from the repo the reviewers should inspect: the PR worktree if you added one, otherwise the repo root.
+  - `copilot -p "$(cat seat-prompt.md)" --model <model> -s --add-dir <scratch folder> --add-dir "$TMPDIR/council-<timestamp>" --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > seat-N.md`. Add both folders, because the brief and the inputs can live in different places. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
+  - `codex exec -m <model> -s read-only -C <repo> --skip-git-repo-check -o seat-N.md "$(cat seat-prompt.md)"`. `-o` saves only the final answer, without Codex's progress output. `--skip-git-repo-check` lets it run when there's no repository (a plan or idea).
+  - Before Stage 1, check that each CLI you need is installed (`command -v copilot`, `command -v codex`). If a seat's provider has no installed CLI, treat it as having no model available (see the line-up rules).
+- The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. The CLI options above enforce it.
 - If a reviewer fails, retry it once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
 
 Save each review as `stage1/<seat>.md` in the scratch folder.
