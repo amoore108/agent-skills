@@ -36,13 +36,14 @@ Don't use it for trivial diffs, factual lookups or anything urgent. A council co
 
 ## The council
 
-The available seats. Every seat reviews the whole target; the emphasis is just where it digs deeper. Each seat gets a different provider so the opinions are independent. Seats name a **provider, not a model**, so the council keeps working as new models are released:
+The available seats. Every seat reviews the whole target; the emphasis is just where it digs deeper. Seats are spread across providers so the opinions are independent, and two seats on the same provider always get different models. Seats name a **provider, not a model**, so the council keeps working as new models are released:
 
 | Seat ID | Emphasis | Provider |
 |---|---|---|
 | `correctness` | Logic errors, edge cases, broken behaviour, test gaps, regressions | Anthropic |
 | `security` | Security and robustness: injection, unsafe input, secrets, error handling, failure modes, concurrency | OpenAI |
-| `ux` | Performance and UX: runtime and bundle cost, rendering, network, accessibility, mobile and low-bandwidth users | Google |
+| `accessibility` | Accessibility and UX: semantic markup, keyboard and focus, screen readers, contrast, motion, content and copy, how users experience the change | Google |
+| `performance` | Performance: runtime and bundle cost, rendering, network, caching, mobile and low-bandwidth users | Anthropic (a different model from `correctness`) |
 | `architecture` | Architecture and viability: design fit, maintainability, simpler alternatives, scope, whether this should be built at all | OpenAI (a different model from `security`) |
 
 Which provider gets which emphasis matters much less than the seats being on different providers.
@@ -68,7 +69,7 @@ Work out the models each time the council runs. Don't rely on names you remember
 
    Model calls: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
 
-   Skipped: ux (no UI changes), architecture (…)
+   Skipped: accessibility (no UI changes), architecture (…)
    ```
 
    Leave out the "Skipped" line if every seat is seated. With s seats, the council makes 2s + 1 model calls, or s + 1 with `--light`. Show the "Model calls" line under the chair line in both cases.
@@ -81,16 +82,17 @@ If tier names don't make the order clear, pick the model the tool's own list or 
   - `architecture`: always seated.
   - `correctness`: seated for any code change; for a plan or idea, only if it includes implementation detail.
   - `security`: seated when the target touches user input, rendering untrusted content, auth, cookies, headers, secrets, data fetching, server code, dependencies or CI.
-  - `ux`: seated when the target touches UI, styles, client-side JavaScript, assets, data loading or anything users see.
+  - `accessibility`: seated when the target touches UI, markup, styles, copy or anything users see or interact with.
+  - `performance`: seated when the target touches client-side JavaScript, rendering, assets, data loading, caching or hot server paths.
   - If you're unsure whether a seat is relevant, seat it.
-- `--all` seats all four. `--only a,b` seats exactly those. `--skip a,b` starts from the automatic choice and removes those. If the user names seats, do exactly what they ask.
+- `--all` seats all five. `--only a,b` seats exactly those. `--skip a,b` starts from the automatic choice and removes those. If the user names seats, do exactly what they ask.
 - A council needs **at least 2 seats**. If only one would be seated, say so and suggest a normal single-model review instead of running the council.
 
 **Chair:** the newest Anthropic flagship by default (or `--chair`). It may share a model with a seat. Stage 3 anonymises the reviews so the chair can't favour a seat by name. It may still lean towards its own style, but having to check every finding itself limits that.
 
 Rules for the line-up:
 
-- `--models seat=model,…` sets the model for each named seat (for example `--models security=gpt-6.2-sol,ux=gemini-4-hydrogen`); seats it doesn't name keep their resolved model. `--chair` replaces the chair. If the user names models, use exactly those. It doesn't change which seats are seated: if it names an unknown seat ID or a seat that isn't seated, say so and stop.
+- `--models seat=model,…` sets the model for each named seat (for example `--models security=gpt-6.2-sol,accessibility=gemini-4-hydrogen`); seats it doesn't name keep their resolved model. `--chair` replaces the chair. If the user names models, use exactly those. It doesn't change which seats are seated: if it names an unknown seat ID or a seat that isn't seated, say so and stop.
 - If a seat's provider has no model available, **say so and don't quietly move the seat to another provider**. Carry on only if at least 2 seats are left and they still cover the seats the user explicitly asked for; otherwise stop and report which are missing.
 - Seated reviewers should come from different providers. Several Claude models with different emphases is a fallback, not a council: say so in the report.
 
@@ -112,8 +114,8 @@ Between stages, show the user only a one-line progress note (for example `Stage 
    Describe the target neutrally. Don't include your own opinion of it.
 5. If the goal can't be worked out from the target or context, ask the user **one** clarifying question, then continue.
 6. **Choose the seats** (see [Choosing seats](#choosing-seats)), after [resolving models](#resolving-models) so the options can show them. If the user didn't pass `--all`, `--only` or `--skip`, and a question tool is available, let them confirm the choice with a multi-select:
-   - **Copilot (CLI or app):** call `ask_user` with one array field whose `items.anyOf` lists the four seats (`const` = seat ID, `title` = "<resolved model> — all areas, deeper on <short emphasis>") and whose `default` is the automatic picks.
-   - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and the four seats as options (label = resolved model, description = "All areas, deeper on <short emphasis>"). Put "(suggested)" at the end of the labels of the automatic picks.
+   - **Copilot (CLI or app):** call `ask_user` with one array field whose `items.anyOf` lists the five seats (`const` = seat ID, `title` = "<resolved model> — all areas, deeper on <short emphasis>") and whose `default` is the automatic picks.
+   - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and four seats as options (label = resolved model, description = "All areas, deeper on <short emphasis>"). It allows at most four options, so leave out `architecture`, which is always seated, and say so in the question; the user can still remove it with `--skip`. Put "(suggested)" at the end of the labels of the automatic picks.
    - Start the message by saying that every seated reviewer covers the whole target, and that the emphasis only adds depth in one area.
    - In the message, say in one line each why any seats were left out.
    - End the message with the number of model calls the suggested seats would make (see [Resolving models](#resolving-models)), for example `4 seats: 9 model calls (5 with --light)`.
@@ -126,7 +128,7 @@ Start every seated reviewer **at the same time**, each with the brief plus its s
 
 ```
 You are a reviewer on a review council. Review the whole target: correctness, security,
-performance and UX, architecture and viability, and anything else that matters.
+performance, accessibility and UX, architecture and viability, and anything else that matters.
 Your secondary emphasis is <EMPHASIS>: look at that area in extra depth, but don't
 limit yourself to it.
 <FOCUS>
@@ -268,9 +270,9 @@ Keep it brief: link to `file:line` rather than quoting code. Save the full trans
 
 ## Options
 
-- `--all`: seat all four reviewers instead of choosing automatically.
+- `--all`: seat all five reviewers instead of choosing automatically.
 - `--only a,b`: seat exactly these seats, for example `--only correctness,architecture`.
-- `--skip a,b`: choose automatically, then remove these seats, for example `--skip security,ux`.
+- `--skip a,b`: choose automatically, then remove these seats, for example `--skip security,performance`.
 - `--light`: skip Stage 2. Reviewers answer in parallel and the chair combines the reviews directly. Cheaper and faster, but weaker at filtering out wrong findings.
 - `--models seat=model,…` / `--chair m`: set the models of named seats, or the chair, for example `--models security=gpt-6.2-sol`.
 - A focus given by the user (for example, "focus on accessibility") is added to every seat's prompt; it doesn't replace the seat's own emphasis.
