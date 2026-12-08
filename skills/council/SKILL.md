@@ -218,7 +218,7 @@ Return the report in exactly this format, following the rules under it:
 
 Replace `<TOTAL>` with the number of Stage 1 reviews that came back, and `<OUTPUT FORMAT AND RULES>` with the template and bullet rules from [Output to the user](#output-to-the-user), with every `<model>` placeholder written as a review label instead.
 
-The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the mapping (label → seat → model) as `mapping.md` in the scratch folder, so the transcript's labels can be traced later.
+The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the run details as `mapping.md` in the scratch folder, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
 
 ## Output to the user
 
