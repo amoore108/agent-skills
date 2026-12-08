@@ -125,6 +125,7 @@ You are a reviewer on a review council. Review the whole target: correctness, se
 performance and UX, architecture and viability, and anything else that matters.
 Your secondary emphasis is <EMPHASIS>: look at that area in extra depth, but don't
 limit yourself to it.
+<FOCUS>
 Read the brief at <PATH>. If there is a repository, inspect it at <REPO> as needed.
 If the target is a plan or idea, judge whether it will work, its risks, its cost
 and simpler alternatives, and cite plan sections instead of file:line.
@@ -148,6 +149,8 @@ Up to 3 things done well, briefly.
 ## Open questions
 Anything you could not verify.
 ```
+
+Replace `<FOCUS>` with `The user also asked you to focus on: <focus>.` if the user gave a focus, and remove the line otherwise.
 
 How to start each reviewer. Use a read-only agent, so the prompt isn't the only thing stopping a reviewer from changing state. Use the same setup for Stage 2 rankers and the Stage 3 chair:
 
