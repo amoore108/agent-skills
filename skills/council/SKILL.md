@@ -200,11 +200,19 @@ the brief) yourself.
 Drop findings that are disputed and that you cannot confirm; mention them only as disputed.
 Weigh reviews by their peer ranking, but a correct blocker from a low-ranked review still counts.
 Findings raised independently or confirmed by several reviewers are stronger evidence; note how many raised or confirmed each.
+Count each reviewer at most once per finding, out of <TOTAL> reviews.
 Do not invent issues no one raised unless you verified them.
 Refer to reviews only by their labels (Review A, B, …).
+Give your own overall verdict and viability score (0–10). Use the reviewers' verdicts
+and scores as input, weighted by peer ranking, but don't just average them.
+
+Return the report in exactly this format, following the rules under it:
+<OUTPUT FORMAT AND RULES>
 ```
 
-The chair returns the report in the format below, using review labels wherever a model goes. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the mapping (label → seat → model) as `mapping.md` in the scratch folder, so the transcript's labels can be traced later.
+Replace `<TOTAL>` with the number of Stage 1 reviews that came back, and `<OUTPUT FORMAT AND RULES>` with the template and bullet rules from [Output to the user](#output-to-the-user), with every `<model>` placeholder written as a review label instead.
+
+The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the mapping (label → seat → model) as `mapping.md` in the scratch folder, so the transcript's labels can be traced later.
 
 ## Output to the user
 
