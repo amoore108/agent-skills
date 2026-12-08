@@ -232,13 +232,17 @@ The chair returns the report in that format, using review labels wherever a mode
 <One sentence on viability.>
 
 ## Must fix
-1. **<Problem in a few words>** · <blocker | major> · <n>/<total> agree\
+1. **<Problem in a few words>** · <n>/<total> agree\
    `<file:line>` · raised by <models>\
    <Why it matters, one or two sentences.>\
    **Fix:** <concrete fix>
 
-## Should improve
-1. **<Problem>** · <major | minor> · <n>/<total> agree\
+## Should fix
+1. **<Problem>** · <n>/<total> agree\
+   …
+
+## Could improve
+1. **<Problem>** · <n>/<total> agree\
    …
 
 ## Disputed
@@ -261,8 +265,9 @@ Full transcript: `<path>`
 ```
 
 - **Verdict icon:** ✅ Ship or Ship with changes, ⚠️ Rework, 🛑 Do not proceed.
-- **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of the reviewers whose Stage 1 review came back (`UNAVAILABLE` seats don't count); not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement, then severity. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
-- **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should improve, Disputed or Strengths when they're empty.
+- **Sections by severity:** Must fix holds blockers (it would break, lose data, expose a vulnerability or otherwise shouldn't ship as is), Should fix holds major findings (real problems that don't block shipping) and Could improve holds minor ones (polish and nice-to-haves). The section is the severity, so don't tag findings with it. Use the chair's own judgement of severity, not the highest a reviewer gave.
+- **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of the reviewers whose Stage 1 review came back (`UNAVAILABLE` seats don't count); not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
+- **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed or Strengths when they're empty.
 - **Disputed icons:** ❌ rejected, ⚠️ unconfirmed (noted elsewhere if relevant), ✅ confirmed but not a problem.
 - **Council table:** order the seats by peer score, highest first. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
 
