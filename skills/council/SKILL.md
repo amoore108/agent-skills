@@ -1,7 +1,7 @@
 ---
 name: council
 description: Convene a council of different AI models to review code, a PR, a plan or an idea, peer-rank each other's reviews anonymously, and return a chair's verdict on viability and improvements. Use ONLY when the user explicitly invokes /council or asks for "the council" by name (e.g. "council this", "ask the council"). It is expensive, so never use it for general review, pressure-testing or viability requests that don't mention the council.
-argument-hint: "[target: diff | PR number/URL | file paths | plan or idea] [--all | --only s1,s2 | --skip s1,s2] [--models m1,m2,... --chair m --light]"
+argument-hint: "[target: diff | PR number/URL | file paths | plan or idea] [--all | --only s1,s2 | --skip s1,s2] [--models seat=model,... --chair m --light]"
 ---
 
 # Council
@@ -88,7 +88,7 @@ If tier names don't make the order clear, pick the model the tool's own list or 
 
 Rules for the line-up:
 
-- `--models` replaces the models of the seated reviewers, in seat-table order, and `--chair` replaces the chair. If the user names models, use exactly those.
+- `--models seat=model,…` sets the model for each named seat (for example `--models security=gpt-6.2-sol,ux=gemini-4-hydrogen`); seats it doesn't name keep their resolved model. `--chair` replaces the chair. If the user names models, use exactly those. It doesn't change which seats are seated: if it names an unknown seat ID or a seat that isn't seated, say so and stop.
 - If a seat's provider has no model available, **say so and don't quietly move the seat to another provider**. Carry on only if at least 2 seats are left and they still cover the seats the user explicitly asked for; otherwise stop and report which are missing.
 - Seated reviewers should come from different providers. Several Claude models with different emphases is a fallback, not a council: say so in the report.
 
@@ -269,7 +269,7 @@ Keep it brief: link to `file:line` rather than quoting code. Save the full trans
 - `--only a,b`: seat exactly these seats, for example `--only correctness,architecture`.
 - `--skip a,b`: choose automatically, then remove these seats, for example `--skip security,ux`.
 - `--light`: skip Stage 2. Reviewers answer in parallel and the chair combines the reviews directly. Cheaper and faster, but weaker at filtering out wrong findings.
-- `--models a,b,…` / `--chair m`: replace the models of the seated reviewers, or the chair.
+- `--models seat=model,…` / `--chair m`: set the models of named seats, or the chair, for example `--models security=gpt-6.2-sol`.
 - A focus given by the user (for example, "focus on accessibility") is added to every seat's prompt; it doesn't replace the seat's own emphasis.
 
 ## Guardrails
