@@ -160,7 +160,7 @@ How to start each reviewer. Use an agent without file-editing tools, so the prom
   - `codex exec -m <model> -s read-only -C <repo> --skip-git-repo-check -o seat-N.md "$(cat seat-prompt.md)"`. `-o` saves only the final answer, without Codex's progress output. `--skip-git-repo-check` lets it run when there's no repository (a plan or idea).
   - Before Stage 1, check that each CLI you need is installed (`command -v copilot`, `command -v codex`). If a seat's provider has no installed CLI, treat it as having no model available (see the line-up rules).
 - The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. The CLI options above enforce it.
-- If a reviewer fails, retry it once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
+- **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing a required section (Stage 1: `## Verdict`, `## Viability` and `## Findings`; Stage 2: a `FINAL RANKING` line that lists each label it was shown exactly once and no others). Retry a failed reviewer once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
 
 Save each review as `stage1/<seat>.md` in the scratch folder.
 
@@ -186,7 +186,7 @@ FINAL RANKING: <label>, <label>, ...
 ```
 
 3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it, then scale to **0–10**: score = total ÷ ((number of rankers that saw it) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Break ties on the average rank position.
-4. If a ranker fails, retry it once. If it fails again, carry on without its critique: its review stays in, and the other rankers' scores for it still count. Note the missing critique in the final report.
+4. If a ranker fails (including a missing or malformed `FINAL RANKING` line, as defined in Stage 1), retry it once. If it fails again, carry on without its critique: its review stays in, and the other rankers' scores for it still count. Note the missing critique in the final report.
 5. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
 
 With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1, 2 and 4 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
