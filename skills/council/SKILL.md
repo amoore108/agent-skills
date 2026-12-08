@@ -155,7 +155,7 @@ How to start each reviewer. Use a read-only agent, so the prompt isn't the only 
 - **Claude Code:** start Anthropic seats with the Task tool (`subagent_type: "Explore"`, `model: "opus"`). For other providers, run their CLIs in parallel background shells from the repo root, using the CLI's read-only options:
   - `copilot -p "$(cat seat-prompt.md)" --model <model> -s --add-dir <scratch folder> --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > seat-N.md`. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
   - `codex exec -m <model> -s read-only "$(cat seat-prompt.md)" > seat-N.md`
-- If a reviewer fails, retry it once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above.
+- If a reviewer fails, retry it once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
 
 Save each review as `stage1/<seat>.md` in the scratch folder.
 
@@ -181,9 +181,10 @@ FINAL RANKING: <label>, <label>, ...
 ```
 
 3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it, then scale to **0–10**: score = total ÷ ((number of rankers that saw it) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Break ties on the average rank position.
-4. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
+4. If a ranker fails, retry it once. If it fails again, carry on without its critique: its review stays in, and the other rankers' scores for it still count. Note the missing critique in the final report.
+5. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
 
-With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1 and 2 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
+With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1, 2 and 4 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
 
 ### Stage 3: Chair's verdict
 
@@ -241,7 +242,7 @@ Full transcript: `<path>`
 ```
 
 - **Verdict icon:** ✅ Ship or Ship with changes, ⚠️ Rework, 🛑 Do not proceed.
-- **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of all seated reviewers; not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement, then severity. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
+- **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of the reviewers whose Stage 1 review came back (`UNAVAILABLE` seats don't count); not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement, then severity. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
 - **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should improve, Disputed or Strengths when they're empty.
 - **Disputed icons:** ❌ rejected, ⚠️ unconfirmed (noted elsewhere if relevant), ✅ confirmed but not a problem.
 - **Council table:** order the seats by peer score, highest first. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
