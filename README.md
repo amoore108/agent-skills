@@ -6,30 +6,43 @@ Agent skills for [Claude Code](https://docs.anthropic.com/en/docs/claude-code) a
 
 | Skill | What it does |
 |---|---|
-| [`council`](skills/council/SKILL.md) | Sends a diff, PR, files, plan or idea to several different AI models. They review it independently, rank each other's reviews anonymously, and a chair writes one verdict. Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council). |
-
-> [!WARNING]
-> `council` runs one sub-agent per seat plus a peer-ranking round and a chair, so a single run can cost many times more than a normal review. Use `--light` or fewer seats (`--only`) to keep it cheaper.
+| [`council`](#council) | Sends a diff, PR, files, plan or idea to several different AI models. They review it independently, rank each other's reviews anonymously, and a chair writes one verdict. |
 
 ## Install
 
-Clone the repo, then link the skills you want into your skills folder:
+Clone the repo, then link each skill you want into your skills folder (replace `<skill>` with its name, e.g. `council`):
 
 ```sh
 git clone https://github.com/amoore108/agent-skills.git ~/agent-skills
 
 # Claude Code
 mkdir -p ~/.claude/skills
-ln -s ~/agent-skills/skills/council ~/.claude/skills/council
+ln -s ~/agent-skills/skills/<skill> ~/.claude/skills/<skill>
 
 # GitHub Copilot
 mkdir -p ~/.copilot/skills
-ln -s ~/agent-skills/skills/council ~/.copilot/skills/council
+ln -s ~/agent-skills/skills/<skill> ~/.copilot/skills/<skill>
 ```
 
-Run `git -C ~/agent-skills pull` to update. Then invoke a skill by name, e.g. `/council #123`.
+Run `git -C ~/agent-skills pull` to update. Start a new session to pick up changes.
 
-### Requirements for `council`
+## `council`
+
+Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council). Full instructions are in [`SKILL.md`](skills/council/SKILL.md).
+
+```text
+/council                          # current branch's diff
+/council #123                     # a PR
+/council src/components/Header    # files or folders
+/council should we move to GraphQL for the mobile API?
+/council #123 --light             # skip peer ranking
+/council #123 --only correctness,security
+```
+
+> [!WARNING]
+> `council` runs one sub-agent per seat plus a peer-ranking round and a chair, so a single run can cost many times more than a normal review. Use `--light` or fewer seats (`--only`) to keep it cheaper.
+
+### Requirements
 
 The council's seats use models from different providers (Anthropic, OpenAI and Google).
 
