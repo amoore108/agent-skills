@@ -162,7 +162,7 @@ Save each review as `stage1/<seat>.md` in the scratch folder.
 ### Stage 2: Anonymised peer ranking (parallel)
 
 1. Remove model names, provider hints and seat names (including mentions of a reviewer's emphasis) from the reviews, then label them **Review A, B, C…** in a **random order** (for example, shuffle with `shuf`). Keep the mapping from label to seat private, including from the chair, until its report is written.
-2. Send every reviewer still in the council all the anonymised reviews, including its own (it won't know which one is its own), using the same model as in Stage 1:
+2. Send every reviewer still in the council all the anonymised reviews **except its own**, using the same model as in Stage 1. Models tend to prefer their own writing, even anonymised, so leaving it out removes that bias:
 
 ```
 Below are anonymised reviews of the same target (brief at <PATH>).
@@ -180,10 +180,10 @@ End with a line exactly in this form:
 FINAL RANKING: <label>, <label>, ...
 ```
 
-3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count: with n reviews, first place gets n−1 points, then n−2, down to 0 for last. Add up each review's points across all rankers, then scale to **0–10**: score = total ÷ ((number of rankers) × (n−1)) × 10, rounded to one decimal place. 10 means every ranker put it first; 0 means every ranker put it last. Break ties on the average rank position.
+3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it, then scale to **0–10**: score = total ÷ ((number of rankers that saw it) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Break ties on the average rank position.
 4. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
 
-With only 2 reviews, a ranking tells you little: still run steps 1 and 2 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
+With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1 and 2 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
 
 ### Stage 3: Chair's verdict
 
