@@ -201,7 +201,7 @@ Do not invent issues no one raised unless you verified them.
 Refer to reviews only by their labels (Review A, B, …).
 ```
 
-The chair returns the report in the format below, using review labels wherever a model goes. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping.
+The chair returns the report in the format below, using review labels wherever a model goes. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the mapping (label → seat → model) as `mapping.md` in the scratch folder, so the transcript's labels can be traced later.
 
 ## Output to the user
 
@@ -247,7 +247,7 @@ Full transcript: `<path>`
 - **Disputed icons:** ❌ rejected, ⚠️ unconfirmed (noted elsewhere if relevant), ✅ confirmed but not a problem.
 - **Council table:** order the seats by peer score, highest first. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
 
-Keep it brief: link to `file:line` rather than quoting code. Save the full transcript (brief, the reviews from each stage, rankings, verdict) to the scratch folder and put its path in the footer.
+Keep it brief: link to `file:line` rather than quoting code. Save the full transcript (brief, the reviews from each stage, rankings, label mapping, verdict) to the scratch folder and put its path in the footer.
 
 ## Options
 
