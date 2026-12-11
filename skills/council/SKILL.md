@@ -59,15 +59,15 @@ Work out the models each time the council runs. Don't rely on names you remember
    - **Copilot (CLI or app):** the `task` tool, for every model.
    - **Claude Code:** the Task tool for Anthropic models. For other providers, the `copilot` CLI if it's installed, otherwise the `codex` CLI for OpenAI models. Google models need `copilot`.
 5. **Codex without `copilot`:** there's no model list to pick from, so run the first OpenAI seat on Codex's configured default model (leave out `-m`) and show it as `codex default` in the line-up. A second OpenAI seat needs a different model named with `--models`; without one, treat that seat as having no model available. A model named with `--models` or `--chair` is used as given.
-6. **Show the line-up** to the user before Stage 1 starts. If the seat picker was shown, it already listed the models, so show only the chair line (`👑 **Chair:** <model>`). Otherwise show the full table, with any skipped seats on a line underneath:
+6. **Show the line-up** to the user before Stage 1 starts, even after the seat picker, so they see the final seats, every model (including any seat the picker left out) and the chair. Show the full table, with any skipped seats on a line underneath:
 
    ```markdown
    **Council line-up**
 
-   | Model | Deeper on |
+   | Seat | Model |
    |---|---|
-   | claude-opus-5.5 | Correctness |
-   | gpt-6.2-sol | Security |
+   | `correctness` | claude-opus-5.5 |
+   | `security` | gpt-6.2-sol |
 
    👑 **Chair:** claude-opus-5.5
 
@@ -112,7 +112,7 @@ Each run uses two new folders, named with a timestamp from `date +%Y%m%d%H%M%S` 
 ### Stage 0: Frame the brief
 
 1. **Work out the target.** Use whatever the user gave you. If they gave nothing, use the current branch's diff against its base branch (`git diff $(git merge-base HEAD <base>)`), which includes uncommitted changes, plus any untracked files (`git ls-files --others --exclude-standard`). For `<base>`, use `origin/<baseRefName>` if the branch has an open PR (`gh pr view --json baseRefName`, then `git fetch origin <baseRefName>`), otherwise `origin/HEAD`, otherwise `main`. If you're not in a git repository or the diff is empty, say so and stop. For a PR, use `gh pr diff` and `gh pr view`. If reviewers need the PR's code and it isn't the current checkout, fetch it (`git fetch origin pull/<number>/head`) and add a detached git worktree for its head commit (`gh pr view <number> --json headRefOid`) at `<run>/repo`, so every stage sees the same code even if the PR changes. Remove it with `git worktree remove` when the council ends, whether it finished, failed or was stopped.
-   If the target is large (roughly more than 1,500 changed lines or 40 files), warn the user: every seat reads the whole target, so cost grows with its size. Suggest `--only`, `--light` or splitting it. Put the warning in the seat picker message if there is one; otherwise show it before Stage 1.
+   If the target is large (roughly more than 1,500 changed lines or 40 files), warn the user: every seat reads the whole target, so cost grows with its size. Suggest `--only`, `--light` or splitting it. Put the warning in the seat picker message if there is one. Otherwise, if a question tool is available, ask the user to confirm before Stage 1 starts; if there isn't one, show the warning and carry on.
 2. **Name the session.** If a `rename_session` tool is available (the Copilot app), rename the session to `Council: <target>`, keeping it under 40 characters: the PR title for a PR (or `PR #<number>` if the title is too long), the branch or folder name for a diff or files, or a short topic for a plan or idea. Don't set `force`, so a name the user chose is kept. Skip this step if there's no such tool.
 3. **Gather context.** Read only what reviewers need to give specific, grounded feedback: the repo's instruction files (`CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*`), the changed files in full, related tests and any linked ticket or PR description. Keep it brief.
 4. **Write the brief** to `<run>/shared/brief.md`, with diffs and other inputs alongside it in `<run>/shared/`, and copy the brief to `<scratch>/brief.md` for the transcript. Include:
@@ -123,8 +123,8 @@ Each run uses two new folders, named with a timestamp from `date +%Y%m%d%H%M%S` 
    Describe the target neutrally. Don't include your own opinion of it.
 5. If the goal can't be worked out from the target or context, ask the user **one** clarifying question, then continue.
 6. **Choose the seats** (see [Choosing seats](#choosing-seats)), after [resolving models](#resolving-models) so the options can show them. If the user didn't pass `--all`, `--only` or `--skip`, and a question tool is available, let them confirm the choice with a multi-select:
-   - **Copilot (CLI or app):** call `ask_user` with one array field whose `items.anyOf` lists the five seats (`const` = seat ID, `title` = "<resolved model> — all areas, deeper on <short emphasis>") and whose `default` is the automatic picks.
-   - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and four seats as options (label = resolved model, description = "All areas, deeper on <short emphasis>"). It allows at most four options, so leave out `architecture`, which is always seated, and say so in the question; the user can still remove it with `--skip`. Put "(suggested)" at the end of the labels of the automatic picks.
+   - **Copilot (CLI or app):** call `ask_user` with one array field whose `items.anyOf` lists the five seats (`const` = seat ID, `title` = "<seat ID>: <resolved model> — all areas, deeper on <short emphasis>") and whose `default` is the automatic picks.
+   - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and four seats as options (label = "<seat ID>: <resolved model>", description = "All areas, deeper on <short emphasis>"). It allows at most four options, so leave out `architecture`, which is always seated, and name its model in the question; the user can still remove it with `--skip`. Put "(suggested)" at the end of the labels of the automatic picks.
    - Start the message by saying that every seated reviewer covers the whole target, and that the emphasis only adds depth in one area.
    - In the message, say in one line each why any seats were left out.
    - End the message with the number of agent runs the suggested seats would make (see [Resolving models](#resolving-models)), for example `4 seats: 9 agent runs (5 with --light)`.
