@@ -135,9 +135,10 @@ Native agents and Codex's read-only sandbox can still read files they aren't poi
      - The snapshot (`$TREE`) is `headRefOid`.
 
    If there's a snapshot, export it without its git history: `mkdir <run>/repo && git archive $TREE | tar -x -C <run>/repo`. `<run>/repo` is `<REPO>`: reviewers read the code there, never in your checkout or a worktree. The export has no `.git`, so unless the temp folder is inside one of your trusted folders, Copilot treats it as untrusted and doesn't run its repository hooks or workspace MCP servers. A worktree of your checkout would be trusted, so a PR's hooks would run. Delete `<run>/repo` and `<run>/clone` when the council ends, whether it finished, failed or was stopped.
-   Warn the user before Stage 1 in two cases:
+   Warn the user before Stage 1 in these cases:
    - **A PR from a fork** (`isCrossRepository`) when any runner is a native agent (see [Stage 1](#stage-1-independent-reviews-parallel)): only the prompt stops those reviewers running the PR's code.
    - **A large target** (roughly more than 1,500 changed lines or 40 files): every seat reads the whole target, so cost grows with its size. Suggest `--only`, `--light` or splitting it.
+   - **Private code going to several providers:** when the repository (the PR's, for a PR) isn't public (`gh repo view [<owner>/<repo>] --json visibility` gives `PRIVATE` or `INTERNAL`, or there's no GitHub repository), list each provider the target will be sent to and the route it goes through (for example "OpenAI and Google, via your Copilot subscription" or "OpenAI, via Codex"), so the user can check their organisation allows it. Leave it out if every seat runs on the same provider as this session.
 
    Put a warning in the seat picker message if there is one. Otherwise, if a question tool is available, ask the user to confirm before Stage 1 starts; if there isn't one, show the warning and carry on.
 2. **Name the session.** If a `rename_session` tool is available (the Copilot app), rename the session to `Council: <target>`, keeping it under 40 characters: the PR title for a PR (or `PR #<number>` if the title is too long), the branch or folder name for a diff or files, or a short topic for a plan or idea. Don't set `force`, so a name the user chose is kept. Skip this step if there's no such tool.

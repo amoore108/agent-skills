@@ -44,7 +44,7 @@ Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council). Full
 
 ### Requirements
 
-The council's seats use models from different providers (Anthropic, OpenAI and Google).
+The council's seats use models from different providers (Anthropic, OpenAI and Google). For a private repository, it tells you which providers the code will be sent to before it starts.
 
 - **GitHub Copilot (CLI or app):** nothing extra. Copilot can start sub-agents on any model in your plan.
 - **Claude Code:** it can only start Anthropic sub-agents, so other providers' seats run through a CLI in the shell. Install at least one:
