@@ -127,7 +127,7 @@ Native agents and Codex's read-only sandbox can still read files they aren't poi
      - Build the diff from those commits (`git diff <baseRefOid>...<headRefOid>`, the same comparison GitHub shows) rather than `gh pr diff`, and save it to `<run>/shared/target.diff`. Read the description and linked context with `gh pr view <PR>`.
      - The snapshot (`$TREE`) is `headRefOid`.
 
-   If there's a snapshot, export it without its git history: `mkdir <run>/repo && git archive $TREE | tar -x -C <run>/repo`. `<run>/repo` is `<REPO>`: reviewers read the code there, never in your checkout or a worktree. The export has no `.git` and is outside your trusted folders, so Copilot treats it as untrusted and doesn't run its repository hooks or workspace MCP servers. A worktree of your checkout would be trusted, so a PR's hooks would run. Delete `<run>/repo` and `<run>/clone` when the council ends, whether it finished, failed or was stopped.
+   If there's a snapshot, export it without its git history: `mkdir <run>/repo && git archive $TREE | tar -x -C <run>/repo`. `<run>/repo` is `<REPO>`: reviewers read the code there, never in your checkout or a worktree. The export has no `.git`, so unless the temp folder is inside one of your trusted folders, Copilot treats it as untrusted and doesn't run its repository hooks or workspace MCP servers. A worktree of your checkout would be trusted, so a PR's hooks would run. Delete `<run>/repo` and `<run>/clone` when the council ends, whether it finished, failed or was stopped.
    Warn the user before Stage 1 in two cases:
    - **A PR from a fork** (`isCrossRepository`) when any runner is a native agent (see [Stage 1](#stage-1-independent-reviews-parallel)): only the prompt stops those reviewers running the PR's code.
    - **A large target** (roughly more than 1,500 changed lines or 40 files): every seat reads the whole target, so cost grows with its size. Suggest `--only`, `--light` or splitting it.
@@ -138,7 +138,7 @@ Native agents and Codex's read-only sandbox can still read files they aren't poi
 4. **Write the brief** to `<run>/shared/brief.md`, with diffs and other inputs alongside it in `<run>/shared/`, and copy the brief to `<scratch>/brief.md` for the transcript. Include:
    - what the change or idea is meant to achieve, and why
    - the target (the diff in `<run>/shared/target.diff`, a file list or the plan text), and that the code is at `<REPO>`, a snapshot without git history
-   - repo rules that apply (coding standards, how to run tests)
+   - repo rules that apply (coding standards, testing conventions)
    - what is out of scope
    Describe the target neutrally. Don't include your own opinion of it.
 5. If the goal can't be worked out from the target or context, ask the user **one** clarifying question, then continue.
