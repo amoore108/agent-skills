@@ -250,6 +250,7 @@ Weigh reviews by their peer ranking, but a correct blocker from a low-ranked rev
 Findings raised independently or confirmed by several reviewers are stronger evidence; note how many raised or confirmed each.
 Count each reviewer at most once per finding, out of <TOTAL> reviews.
 Do not invent issues no one raised unless you verified them.
+Report what the reviews' open questions, and your own checks, left unverified, rather than dropping it.
 Refer to reviews only by their labels (Review A, B, …).
 Give your own overall verdict and viability score (0–10). Use the reviewers' verdicts
 and scores as input, weighted by peer ranking, but don't just average them.
@@ -264,7 +265,7 @@ The chair returns the report in that format, using review labels wherever a mode
 
 **The chair has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its report doesn't start with a `# <icon> <verdict> · <score>/10` heading or has no `## Council` section. Retry it once. If it fails again, don't write a verdict yourself. Instead, show the user a `# No chair verdict` heading with one line on why, then each Stage 1 review under its model and emphasis (anonymity no longer matters), the peer scores if Stage 2 ranked, and any `UNAVAILABLE` seats or missing critiques, ending with the transcript path. Save that as `<scratch>/verdict.md`, note the chair's failure in `mapping.md`, and write the rest of the transcript as below.
 
-Before showing a chair's report to the user, replace each label with its model (and emphasis in the Council table) from the private mapping, then fill in what the chair left: the chair model, the "Skipped" line (or remove it), a row for each `UNAVAILABLE` seat, and the transcript path. Then write the transcript: the reviews and critiques to `<scratch>/stage1/<seat>.md` and `<scratch>/stage2/<seat>.md`, the verdict to `<scratch>/verdict.md` and the run details to `<scratch>/mapping.md`, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the PR's head and base SHAs (for a PR) or the snapshot's tree SHA, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
+Before showing a chair's report to the user, replace each label with its model (and emphasis in the Council table) from the private mapping, then fill in what the chair left: the chair model, the "Skipped" line (or remove it), a row for each `UNAVAILABLE` seat, a `Not verified` bullet for each `UNAVAILABLE` seat saying its emphasis had no dedicated deep review (add the section if the chair left it out), and the transcript path. Then write the transcript: the reviews and critiques to `<scratch>/stage1/<seat>.md` and `<scratch>/stage2/<seat>.md`, the verdict to `<scratch>/verdict.md` and the run details to `<scratch>/mapping.md`, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the PR's head and base SHAs (for a PR) or the snapshot's tree SHA, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
 
 ## Output to the user
 
@@ -292,6 +293,9 @@ Before showing a chair's report to the user, replace each label with its model (
 ## Disputed
 - <icon> "<claim>" (<model>) — <outcome and why>
 
+## Not verified
+- <What no one could check, and why it matters> (<models>)
+
 ## Strengths
 - …
 
@@ -311,7 +315,8 @@ Full transcript: `<path>`
 - **Verdict icon:** ✅ Ship or Ship with changes, ⚠️ Rework, 🛑 Do not proceed.
 - **Sections by severity:** Must fix holds blockers (it would break, lose data, expose a vulnerability or otherwise shouldn't ship as is), Should fix holds major findings (real problems that don't block shipping) and Could improve holds minor ones (polish and nice-to-haves). The section is the severity, so don't tag findings with it. Use the chair's own judgement of severity, not the highest a reviewer gave.
 - **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of the reviewers whose Stage 1 review came back (`UNAVAILABLE` seats don't count); not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
-- **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed or Strengths when they're empty.
+- **Not verified:** the reviewers' open questions, and anything the chair couldn't check either, that could change the verdict: for example untested paths, runtime behaviour or files no one could read. Leave out ones the chair resolved, and trivia. This keeps gaps in what the council checked visible, rather than letting a clean report imply full coverage.
+- **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed, Not verified or Strengths when they're empty.
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
 - **Council table:** order the seats by peer score, highest first (tied seats in label order), then `N/A`, then `UNAVAILABLE`. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
 
