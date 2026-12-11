@@ -86,7 +86,7 @@ If tier names don't make the order clear, pick the model the tool's own list or 
 
 - **By default, pick the seats whose emphasis is relevant to the target**. Explain skipped seats once: in the seat picker message, or in the line-up's "Skipped" line if there's no picker. Skipping a seat doesn't leave its area unreviewed, because every seated reviewer still covers the whole target; it means one fewer independent opinion and less depth in that area. As a guide:
   - `architecture`: always seated.
-  - `correctness`: seated for any code change; for a plan or idea, only if it includes implementation detail.
+  - `correctness`: seated for any code change. For a plan or idea, seated if it includes implementation detail, or if no other seat is relevant, so the council still has 2 seats.
   - `security`: seated when the target touches user input, rendering untrusted content, auth, cookies, headers, secrets, data fetching, server code, dependencies or CI.
   - `accessibility`: seated when the target touches UI, markup, styles, copy or anything users see or interact with.
   - `performance`: seated when the target touches client-side JavaScript, rendering, assets, data loading, caching or hot server paths.
