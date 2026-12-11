@@ -118,7 +118,14 @@ Native agents and Codex's read-only sandbox can still read files they aren't poi
 ### Stage 0: Frame the brief
 
 1. **Work out the target** and take one snapshot of it, so every stage reviews the same code even if the branch, working tree or PR changes while the council runs. Use whatever the user gave you:
-   - **Nothing:** the current branch's changes against its base branch, including uncommitted changes and untracked files. For `<base>`, use `origin/<baseRefName>` if the branch has an open PR (`gh pr view --json baseRefName`, then `git fetch origin <baseRefName>`), otherwise `origin/HEAD`, otherwise `main`. If you're not in a git repository, say so and stop. Snapshot the working tree with a temporary index, so the user's own index isn't touched: from the repository root, run `TREE=$(GIT_INDEX_FILE=<run>/index sh -c 'git read-tree HEAD && git add -A && git write-tree')`, which takes tracked changes and untracked files that aren't ignored. Save `git diff $(git merge-base HEAD <base>) $TREE` to `<run>/shared/target.diff`. If it's empty, say so and stop.
+   - **Nothing:** the current branch's changes against its base branch, including uncommitted changes and untracked files. If you're not in a git repository, say so and stop. For `<base>`, don't assume `origin` or `main`; use the first of these that exists:
+     1. If the branch has an open PR (`gh pr view --json baseRefName,url`), `<remote>/<baseRefName>`, where `<remote>` is the local remote whose URL matches the PR's base repository (`git remote -v`; in a fork this is often `upstream`, not `origin`). Run `git fetch <remote> <baseRefName>` first.
+     2. The default branch of the first remote that has one, out of: the PR's base repository remote, `upstream`, then `origin`. Read it with `git symbolic-ref --short refs/remotes/<remote>/HEAD`; if it's not set, `git remote set-head <remote> --auto` sets it.
+     3. A local `main`, then `master`.
+
+     If none exists, ask the user which branch to compare against, or say so and stop if there's no question tool. Name the base you used in the brief.
+
+     Snapshot the working tree with a temporary index, so the user's own index isn't touched: from the repository root, run `TREE=$(GIT_INDEX_FILE=<run>/index sh -c 'git read-tree HEAD && git add -A && git write-tree')`, which takes tracked changes and untracked files that aren't ignored. Save `git diff $(git merge-base HEAD <base>) $TREE` to `<run>/shared/target.diff`. If it's empty, say so and stop.
    - **Files or folders:** in a git repository, snapshot the working tree in the same way and name the paths in the brief. Outside one, copy them into `<run>/repo/`.
    - **A plan file:** copy it into `<run>/shared/`. A plan or idea given as text goes in the brief.
    - **A PR:** always pass the PR the user named (number or URL) to `gh`, because without one it picks the current branch's PR. Pin everything to one revision:
