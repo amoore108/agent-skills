@@ -32,7 +32,7 @@ Good uses:
 - Judging whether a plan, design or idea is **viable** before building it.
 - Getting a second opinion on a decision with real trade-offs.
 
-Don't use it for trivial diffs, factual lookups or anything urgent. A council costs one call per seated reviewer per stage, plus the chair.
+Don't use it for trivial diffs, factual lookups or anything urgent. A council costs one agent run per seated reviewer per stage, plus the chair, and each run can take several model turns as it reads the code.
 
 ## The council
 
@@ -71,12 +71,12 @@ Work out the models each time the council runs. Don't rely on names you remember
 
    👑 **Chair:** claude-opus-5.5
 
-   Model calls: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
+   Agent runs: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
 
    Skipped: accessibility (no UI changes), architecture (…)
    ```
 
-   Leave out the "Skipped" line if every seat is seated. With s seats, the council makes 2s + 1 model calls, or s + 1 with `--light`. Show the "Model calls" line under the chair line in both cases.
+   Leave out the "Skipped" line if every seat is seated. With s seats, the council makes 2s + 1 agent runs, or s + 1 with `--light`. Each run can take several model turns, so tokens and cost vary with the size of the target. Show the "Agent runs" line under the chair line.
 
 If tier names don't make the order clear, pick the model the tool's own list or description presents as most capable, and say which you chose.
 
@@ -127,7 +127,7 @@ Each run uses two new folders, named with a timestamp from `date +%Y%m%d%H%M%S` 
    - **Claude Code:** call `AskUserQuestion` with one question, `multiSelect: true`, and four seats as options (label = resolved model, description = "All areas, deeper on <short emphasis>"). It allows at most four options, so leave out `architecture`, which is always seated, and say so in the question; the user can still remove it with `--skip`. Put "(suggested)" at the end of the labels of the automatic picks.
    - Start the message by saying that every seated reviewer covers the whole target, and that the emphasis only adds depth in one area.
    - In the message, say in one line each why any seats were left out.
-   - End the message with the number of model calls the suggested seats would make (see [Resolving models](#resolving-models)), for example `4 seats: 9 model calls (5 with --light)`.
+   - End the message with the number of agent runs the suggested seats would make (see [Resolving models](#resolving-models)), for example `4 seats: 9 agent runs (5 with --light)`.
    - If no question tool is available (for example `copilot -p` or `claude -p`), skip the question and use the automatic picks.
    - If the user selects fewer than 2 seats, apply the minimum-seat rule.
 
