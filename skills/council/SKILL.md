@@ -73,10 +73,12 @@ Work out the models each time the council runs. Don't rely on names you remember
 
    Agent runs: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
 
+   Read-only relies on the prompt for: correctness, security, chair
+
    Skipped: accessibility (no UI changes), architecture (…)
    ```
 
-   Leave out the "Skipped" line if every seat is seated. With s seats, the council makes 2s + 1 agent runs, or s + 1 with `--light`. Each run can take several model turns, so tokens and cost vary with the size of the target. Show the "Agent runs" line under the chair line.
+   Leave out the "Skipped" line if every seat is seated. The "Read-only" line lists the seats (and the chair) whose runner is a native `explore`/`Explore` agent, because those can still run shell commands (see [Stage 1](#stage-1-independent-reviews-parallel)); leave it out if every runner is a CLI. With s seats, the council makes 2s + 1 agent runs, or s + 1 with `--light`. Each run can take several model turns, so tokens and cost vary with the size of the target. Show the "Agent runs" line under the chair line.
 
 If tier names don't make the order clear, pick the model the tool's own list or description presents as most capable, and say which you chose.
 
@@ -171,11 +173,11 @@ How to start each reviewer. Use an agent without file-editing tools, so the prom
 
 - **GitHub Copilot (CLI or app):** use the `task` tool with `agent_type: "explore"` (it has no file-editing tools), `model` set to the seat's resolved model and `reasoning_effort: "high"` (`explore` defaults to low effort). Run all of them in one response so they run in parallel.
 - **Claude Code:** start seats whose runner is the Task tool (Anthropic models) with `subagent_type: "Explore"`, with `model` set to the seat's resolved model. If no specific model was resolved or named, use the `opus` alias for the first Anthropic seat and `sonnet` for the second, so they stay on different models. For seats whose runner is a CLI, run it in parallel background shells, using the CLI's read-only options. Write each seat's full prompt to `<run>/prompts/<stage>-<seat>.md` and use absolute paths throughout, so nothing is written into the repo. Run each CLI from its working directory (`<dir>` below): the PR worktree if you added one, otherwise the repo root, or `<run>/shared` if there's no repository (a plan or idea). Start each one with `timeout 15m` (`gtimeout` from coreutils on older macOS), so a stuck seat is stopped even if the session is interrupted; if neither is installed, stop it yourself after 15 minutes.
-  - `cd <dir> && timeout 15m copilot -p "$(cat <run>/prompts/<stage>-<seat>.md)" --model <model> -s --add-dir <run>/shared --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > <scratch>/<stage>/<seat>.md`. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
+  - `cd <dir> && timeout 15m copilot -p "$(cat <run>/prompts/<stage>-<seat>.md)" --model <model> -s --add-dir <run>/shared --deny-tool='shell' --deny-tool='write' > <scratch>/<stage>/<seat>.md`. Deny rules beat every allow, so denying `shell` also blocks commands that only look read-only (`git diff --output=<file>` writes a file); the built-in file-reading tools still work, and the diff is already in `<run>/shared`. Don't use `--allow-all-tools` or allow any `shell(...)` commands.
   - `timeout 15m codex exec -m <model> -s read-only -C <dir> --skip-git-repo-check -o <scratch>/<stage>/<seat>.md "$(cat <run>/prompts/<stage>-<seat>.md)"`. `-o` saves only the final answer, without Codex's progress output. `--skip-git-repo-check` lets it run when there's no repository.
   - `<stage>` is `stage1`, `stage2` or `stage3`; for the chair, use `chair` as `<seat>`.
   - Before Stage 1, check that each CLI you need is installed (`command -v copilot`, `command -v codex`). If a seat's runner isn't installed, treat the seat as having no model available (see the line-up rules). With Codex's default model, leave out `-m <model>`.
-- The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. The CLI options above enforce it.
+- The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. For `copilot`, the `--deny-tool` rules above enforce it; for `codex`, the `-s read-only` sandbox does.
 - **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing `## Verdict`, `## Viability` or `## Findings`. Retry a failed reviewer once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count and `n/total`. If fewer than 2 reviews came back, stop the council and report what happened, as the minimum-seat rule requires; don't run Stage 2 or the chair.
 
 Save each review as `<scratch>/stage1/<seat>.md`. In the seat prompt, `<PATH>` is `<run>/shared/brief.md` and `<REPO>` is the PR worktree or repo root.
