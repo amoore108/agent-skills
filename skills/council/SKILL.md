@@ -89,7 +89,7 @@ If tier names don't make the order clear, pick the model the tool's own list or 
   - `accessibility`: seated when the target touches UI, markup, styles, copy or anything users see or interact with.
   - `performance`: seated when the target touches client-side JavaScript, rendering, assets, data loading, caching or hot server paths.
   - If you're unsure whether a seat is relevant, seat it.
-- `--all` seats all five. `--only a,b` seats exactly those. `--skip a,b` starts from the automatic choice and removes those. If the user names seats, do exactly what they ask.
+- `--all` seats all five. `--only a,b` seats exactly those. `--skip a,b` starts from the automatic choice and removes those. If the user names seats, do exactly what they ask. If `--only` or `--skip` names a seat ID that isn't in the table above, say so and stop.
 - A council needs **at least 2 seats**. If only one would be seated, say so and suggest a normal single-model review instead of running the council.
 
 **Chair:** the newest Anthropic flagship by default (or `--chair`). It may share a model with a seat. Stage 3 anonymises the reviews so the chair can't favour a seat by name. It may still lean towards its own style, but having to check every finding itself limits that.
