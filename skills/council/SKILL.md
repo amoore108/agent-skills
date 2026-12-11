@@ -100,13 +100,18 @@ Rules for the line-up:
 
 Between stages, show the user only a one-line progress note (for example `Stage 1 done. Starting peer review…`), plus anything they might act on: the seat picker, the line-up, missing models and `UNAVAILABLE` seats. Don't share reviewers' verdicts, findings or scores before the final verdict, where the chair can put them in context.
 
+Each run uses two new folders, named with a timestamp from `date +%Y%m%d%H%M%S` so a rerun never overwrites an earlier one:
+
+- **Run folder** (`<run>`): `${TMPDIR:-/tmp}/council-<timestamp>/`. Holds `shared/` (the brief and inputs such as diffs: the only files reviewers, rankers and the chair are pointed at), `repo/` (a PR worktree, if one is needed) and `prompts/` (prompt files for CLI seats). Never put it inside the session files folder: the app shows every file there as an artifact.
+- **Transcript folder** (`<scratch>`): `council/<timestamp>/` in the session files folder if there is one, otherwise `<run>/transcript/`. Holds the council's own Markdown: the brief, the seat-named reviews and critiques, `mapping.md` and the verdict. Only the orchestrator reads it: never point a reviewer, ranker or chair at it, or give it to a CLI with `--add-dir`, because it reveals which seat wrote each review.
+
 ### Stage 0: Frame the brief
 
-1. **Work out the target.** Use whatever the user gave you. If they gave nothing, use the current branch's diff against its base branch (`git merge-base HEAD <base>`), including uncommitted changes. For `<base>`, use the base of the branch's open PR (`gh pr view --json baseRefName`) if there is one, otherwise `origin/HEAD`, otherwise `main`. If you're not in a git repository or the diff is empty, say so and stop. For a PR, use `gh pr diff` and `gh pr view`. If reviewers need the PR's code and it isn't the current checkout, add a git worktree for it under `$TMPDIR/council-<timestamp>/repo`, never inside the session files folder (the app shows every file there as an artifact). Remove it with `git worktree remove` when the council ends, whether it finished, failed or was stopped.
+1. **Work out the target.** Use whatever the user gave you. If they gave nothing, use the current branch's diff against its base branch (`git merge-base HEAD <base>`), including uncommitted changes. For `<base>`, use the base of the branch's open PR (`gh pr view --json baseRefName`) if there is one, otherwise `origin/HEAD`, otherwise `main`. If you're not in a git repository or the diff is empty, say so and stop. For a PR, use `gh pr diff` and `gh pr view`. If reviewers need the PR's code and it isn't the current checkout, add a git worktree for it at `<run>/repo`. Remove it with `git worktree remove` when the council ends, whether it finished, failed or was stopped.
    If the target is large (roughly more than 1,500 changed lines or 40 files), warn the user: every seat reads the whole target, so cost grows with its size. Suggest `--only`, `--light` or splitting it. Put the warning in the seat picker message if there is one; otherwise show it before Stage 1.
 2. **Name the session.** If a `rename_session` tool is available (the Copilot app), rename the session to `Council: <target>`, keeping it under 40 characters: the PR title for a PR (or `PR #<number>` if the title is too long), the branch or folder name for a diff or files, or a short topic for a plan or idea. Don't set `force`, so a name the user chose is kept. Skip this step if there's no such tool.
 3. **Gather context.** Read only what reviewers need to give specific, grounded feedback: the repo's instruction files (`CLAUDE.md`, `AGENTS.md`, `.github/copilot-instructions.md`, `.github/instructions/*`), the changed files in full, related tests and any linked ticket or PR description. Keep it brief.
-4. **Write the brief** to the scratch folder: `council/` in the session files folder if there is one, otherwise `$TMPDIR/council-<timestamp>/`. Keep only the council's own Markdown there (brief, reviews, critiques, verdict), and put diffs, checkouts and other inputs under `$TMPDIR/council-<timestamp>/`. Include:
+4. **Write the brief** to `<run>/shared/brief.md`, with diffs and other inputs alongside it in `<run>/shared/`, and copy the brief to `<scratch>/brief.md` for the transcript. Include:
    - what the change or idea is meant to achieve, and why
    - the target (diff, file list or plan text), and where to find the repo
    - repo rules that apply (coding standards, how to run tests)
@@ -161,19 +166,20 @@ Replace `<FOCUS>` with `The user also asked you to focus on: <focus>.` if the us
 How to start each reviewer. Use an agent without file-editing tools, so the prompt isn't the only thing stopping a reviewer from changing state. Use the same setup for Stage 2 rankers and the Stage 3 chair:
 
 - **GitHub Copilot (CLI or app):** use the `task` tool with `agent_type: "explore"` (it has no file-editing tools), `model` set to the seat's resolved model and `reasoning_effort: "high"` (`explore` defaults to low effort). Run all of them in one response so they run in parallel.
-- **Claude Code:** start Anthropic seats with the Task tool (`subagent_type: "Explore"`), with `model` set to the seat's resolved model, or the `opus` alias if no specific model was resolved or named. For other providers, run their CLIs in parallel background shells, using the CLI's read-only options. Run them from the repo the reviewers should inspect: the PR worktree if you added one, otherwise the repo root.
-  - `copilot -p "$(cat seat-prompt.md)" --model <model> -s --add-dir <scratch folder> --add-dir "$TMPDIR/council-<timestamp>" --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > seat-N.md`. Add both folders, because the brief and the inputs can live in different places. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
-  - `codex exec -m <model> -s read-only -C <repo> --skip-git-repo-check -o seat-N.md "$(cat seat-prompt.md)"`. `-o` saves only the final answer, without Codex's progress output. `--skip-git-repo-check` lets it run when there's no repository (a plan or idea).
+- **Claude Code:** start Anthropic seats with the Task tool (`subagent_type: "Explore"`), with `model` set to the seat's resolved model, or the `opus` alias if no specific model was resolved or named. For other providers, run their CLIs in parallel background shells, using the CLI's read-only options. Write each seat's full prompt to `<run>/prompts/<stage>-<seat>.md` and use absolute paths throughout, so nothing is written into the repo. Run each CLI from its working directory (`<dir>` below): the PR worktree if you added one, otherwise the repo root, or `<run>/shared` if there's no repository (a plan or idea).
+  - `cd <dir> && copilot -p "$(cat <run>/prompts/<stage>-<seat>.md)" --model <model> -s --add-dir <run>/shared --allow-tool='shell(git log)' --allow-tool='shell(git diff)' --allow-tool='shell(git show)' --allow-tool='shell(git blame)' --deny-tool='write' > <scratch>/<stage>/<seat>.md`. Don't use `--allow-all-tools`: in `-p` mode, any tool that isn't allowed is denied, so file reads work but writes, commits and other shell commands don't.
+  - `codex exec -m <model> -s read-only -C <dir> --skip-git-repo-check -o <scratch>/<stage>/<seat>.md "$(cat <run>/prompts/<stage>-<seat>.md)"`. `-o` saves only the final answer, without Codex's progress output. `--skip-git-repo-check` lets it run when there's no repository.
+  - `<stage>` is `stage1`, `stage2` or `stage3`; for the chair, use `chair` as `<seat>`.
   - Before Stage 1, check that each CLI you need is installed (`command -v copilot`, `command -v codex`). If a seat's provider has no installed CLI, treat it as having no model available (see the line-up rules).
 - The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. The CLI options above enforce it.
 - **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing a required section (Stage 1: `## Verdict`, `## Viability` and `## Findings`; Stage 2: a `FINAL RANKING` line that lists each label it was shown exactly once and no others). Retry a failed reviewer once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
 
-Save each review as `stage1/<seat>.md` in the scratch folder.
+Save each review as `<scratch>/stage1/<seat>.md`. In the seat prompt, `<PATH>` is `<run>/shared/brief.md` and `<REPO>` is the PR worktree or repo root.
 
 ### Stage 2: Anonymised peer ranking (parallel)
 
 1. Remove model names, provider hints and seat names (including mentions of a reviewer's emphasis) from the reviews, then label them **Review A, B, C…** in a **random order** (for example, shuffle with `shuf`). Keep the mapping from label to seat private, including from the chair, until its report is written.
-2. Send every reviewer still in the council all the anonymised reviews **except its own**, using the same model as in Stage 1. Models tend to prefer their own writing, even anonymised, so leaving it out removes that bias:
+2. Send every reviewer still in the council all the anonymised reviews **except its own**, using the same model as in Stage 1. Put the reviews in the prompt itself rather than pointing to files, and save each critique as `<scratch>/stage2/<seat>.md`. Models tend to prefer their own writing, even anonymised, so leaving it out removes that bias:
 
 ```
 Below are anonymised reviews of the same target (brief at <PATH>).
@@ -220,7 +226,7 @@ Return the report in exactly this format, following the rules under it:
 
 Replace `<TOTAL>` with the number of Stage 1 reviews that came back, and `<OUTPUT FORMAT AND RULES>` with the template and bullet rules from [Output to the user](#output-to-the-user), with every `<model>` placeholder written as a review label instead.
 
-The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the run details as `mapping.md` in the scratch folder, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
+The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the verdict as `<scratch>/verdict.md` and the run details as `<scratch>/mapping.md`, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
 
 ## Output to the user
 
@@ -271,7 +277,7 @@ Full transcript: `<path>`
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
 - **Council table:** order the seats by peer score, highest first. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
 
-Keep it brief: link to `file:line` rather than quoting code. Save the full transcript (brief, the reviews from each stage, rankings, label mapping, verdict) to the scratch folder and put its path in the footer.
+Keep it brief: link to `file:line` rather than quoting code. Save the full transcript (brief, the reviews from each stage, rankings, label mapping, verdict) to `<scratch>` and put its path in the footer.
 
 ## Options
 
