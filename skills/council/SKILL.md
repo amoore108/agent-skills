@@ -209,7 +209,7 @@ With only 2 reviews, each ranker sees just one other review, so there's nothing 
 
 ### Stage 3: Chair's verdict
 
-Give the chair (a separate sub-agent on the chair model, or the CLI fallback) the brief, all Stage 1 reviews **still anonymised** with their Stage 2 labels, all Stage 2 critiques, and the peer scores by label. With `--light`, anonymise and label the reviews as in Stage 2 step 1 first. Prompt:
+Give the chair (a separate sub-agent on the chair model, or the CLI fallback) the brief, all Stage 1 reviews **still anonymised** with their Stage 2 labels, all Stage 2 critiques, each headed `Critique by Review <X>` with the label of its author's own review, and the peer scores by label. With `--light`, anonymise and label the reviews as in Stage 2 step 1 first. Prompt:
 
 ```
 You are the chair of a review council. Combine the reviews into one verdict for the user.
@@ -228,9 +228,9 @@ Return the report in exactly this format, following the rules under it:
 <OUTPUT FORMAT AND RULES>
 ```
 
-Replace `<TOTAL>` with the number of Stage 1 reviews that came back, and `<OUTPUT FORMAT AND RULES>` with the template and bullet rules from [Output to the user](#output-to-the-user), with every `<model>` placeholder written as a review label instead.
+Replace `<TOTAL>` with the number of Stage 1 reviews that came back, and `<OUTPUT FORMAT AND RULES>` with the template and bullet rules from [Output to the user](#output-to-the-user), with every `<model>` placeholder written as a review label instead. Tell the chair to leave `<chair model>`, the `👑 **Chair:**` line, `<emphasis>`, the "Skipped" line and `<path>` exactly as written, and to list only the reviews it was given in the Council table: it doesn't know them.
 
-The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping. Then save the verdict as `<scratch>/verdict.md` and the run details as `<scratch>/mapping.md`, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
+The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'. Before showing it to the user, replace each label with its model (and emphasis in the Council table) from the private mapping, then fill in what the chair left: the chair model, the "Skipped" line (or remove it), a row for each `UNAVAILABLE` seat, and the transcript path. Then save the verdict as `<scratch>/verdict.md` and the run details as `<scratch>/mapping.md`, so the transcript can be traced and compared later: the label → seat → provider → model mapping, the chair model, skipped seats, `UNAVAILABLE` seats and any retries.
 
 ## Output to the user
 
