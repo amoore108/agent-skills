@@ -51,7 +51,9 @@ The council's seats use models from different providers (Anthropic, OpenAI and G
   - [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli) (`copilot`), which covers OpenAI and Google models.
   - [Codex CLI](https://github.com/openai/codex) (`codex`), which covers OpenAI models only.
 
-  Without either, only the Anthropic seat has a model. You can still put Claude models on the other seats with `--models`, but the skill reports that as a fallback, not a real council.
+  Codex can't list its models, so with Codex alone the council uses Codex's configured default model for one OpenAI seat. Name a model with `--models` (for example `--models architecture=<model>`) to seat the second.
+
+  Without either, only the Anthropic seats have a model. You can still put Claude models on the other seats with `--models` (they then run as Claude sub-agents), but the skill reports that as a fallback, not a real council.
 
 ## Licence
 
