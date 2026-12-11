@@ -172,7 +172,7 @@ How to start each reviewer. Use an agent without file-editing tools, so the prom
   - `<stage>` is `stage1`, `stage2` or `stage3`; for the chair, use `chair` as `<seat>`.
   - Before Stage 1, check that each CLI you need is installed (`command -v copilot`, `command -v codex`). If a seat's provider has no installed CLI, treat it as having no model available (see the line-up rules).
 - The `explore` and `Explore` agents have no file-editing tools but can still run shell commands, so for them read-only relies partly on the prompt. The CLI options above enforce it.
-- **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing a required section (Stage 1: `## Verdict`, `## Viability` and `## Findings`; Stage 2: a `FINAL RANKING` line that lists each label it was shown exactly once and no others). Retry a failed reviewer once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count, `n/total` and the minimum-seat rule.
+- **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing `## Verdict`, `## Viability` or `## Findings`. Retry a failed reviewer once. If it fails again, mark it `UNAVAILABLE` and apply the line-up rules above. From then on, the council's size is the number of reviews that came back: use it for the reviewer count and `n/total`. If fewer than 2 reviews came back, stop the council and report what happened, as the minimum-seat rule requires; don't run Stage 2 or the chair.
 
 Save each review as `<scratch>/stage1/<seat>.md`. In the seat prompt, `<PATH>` is `<run>/shared/brief.md` and `<REPO>` is the PR worktree or repo root.
 
@@ -197,11 +197,11 @@ End with a line exactly in this form:
 FINAL RANKING: <label>, <label>, ...
 ```
 
-3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it, then scale to **0–10**: score = total ÷ ((number of rankers that saw it) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Break ties on the average rank position.
-4. If a ranker fails (including a missing or malformed `FINAL RANKING` line, as defined in Stage 1), retry it once. If it fails again, carry on without its critique: its review stays in, and the other rankers' scores for it still count. Note the missing critique in the final report.
+3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it and returned a valid ballot, then scale to **0–10**: score = total ÷ ((number of those rankers) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Break ties on the average rank position. If no valid ballot covers a review (for example, only its own author's ballot survived), its peer score is `N/A`: the chair doesn't weight it by ranking. If every review is `N/A`, treat Stage 2 ranking as not having run.
+4. A ranker has failed if it errors, returns nothing, hasn't finished after 15 minutes (stop it) or, when ranking was requested, doesn't end with a `FINAL RANKING` line that lists each label it was shown exactly once and no others. Retry it once. If it fails again, drop only its critique: its seat stays in the council (never mark it `UNAVAILABLE` for a Stage 2 failure), its Stage 1 review stays in, and the other rankers' ballots for it still count. Note the missing critique in the final report.
 5. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
 
-With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1, 2 and 4 so the reviewers challenge each other's findings, but drop the ranking request and the peer scores. If fewer than 2 reviews remain, skip Stage 2.
+With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1, 2 and 4 so the reviewers challenge each other's findings, but drop the ranking request, the `FINAL RANKING` check and the peer scores.
 
 ### Stage 3: Chair's verdict
 
@@ -260,7 +260,7 @@ The chair returns the report in that format, using review labels wherever a mode
 ## Council
 | Model | Deeper on | Peer score (0–10) |
 |---|---|---|
-| <model> | <emphasis> | <score, or UNAVAILABLE> |
+| <model> | <emphasis> | <score, N/A or UNAVAILABLE> |
 
 👑 **Chair:** <model>
 
@@ -275,7 +275,7 @@ Full transcript: `<path>`
 - **Findings:** end each line with `\` so the lines in a finding stay separate. `<n>/<total>` counts the reviewers who raised the finding in Stage 1 or explicitly confirmed it in Stage 2, out of the reviewers whose Stage 1 review came back (`UNAVAILABLE` seats don't count); not disputing a finding doesn't count as agreeing. Always use this form. Order findings within each section by agreement. For a finding the chair added and verified itself, write `raised by the chair` and leave out the agreement count. In the attribution line, leave out "and peer ranking" when Stage 2 ranking didn't run.
 - **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed or Strengths when they're empty.
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
-- **Council table:** order the seats by peer score, highest first. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
+- **Council table:** order the seats by peer score, highest first, then `N/A`, then `UNAVAILABLE`. Leave out the Peer score column when Stage 2 ranking didn't run (`--light` or only 2 reviews), and the "Skipped" line if every seat was seated.
 
 Keep it brief: link to `file:line` rather than quoting code. Save the full transcript (brief, the reviews from each stage, rankings, label mapping, verdict) to `<scratch>` and put its path in the footer.
 
