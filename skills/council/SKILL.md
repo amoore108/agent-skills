@@ -111,6 +111,8 @@ Each run uses two new folders, named with a timestamp from `date +%Y%m%d%H%M%S` 
 - **Run folder** (`<run>`): `${TMPDIR:-/tmp}/council-<timestamp>/`. Holds `shared/` (the brief and inputs such as diffs: the only files reviewers, rankers and the chair are pointed at), `repo/` (a PR worktree, if one is needed) and `io/` (prompt and output files for CLI seats). Never put it inside the session files folder: the app shows every file there as an artifact.
 - **Transcript folder** (`<scratch>`): `council/<timestamp>/` in the session files folder if there is one, otherwise `<run>/transcript/`. Holds the council's own Markdown: the brief, the seat-named reviews and critiques, `mapping.md` and the verdict. Only the orchestrator reads it: never point a reviewer, ranker or chair at it, or give it to a CLI with `--add-dir`, because it reveals which seat wrote each review.
 
+Create both before writing anything: `mkdir -p <run>/shared <run>/io <scratch>`. Add `<scratch>/stage1` and `<scratch>/stage2` when you write the transcript. Don't create `<run>/repo` in advance, because `git worktree add` and `gh repo clone` need it not to exist.
+
 Native agents and Codex's read-only sandbox can still read files they aren't pointed at, so until the chair's report is in, nothing on disk should tie a seat to its review. Keep the reviews and critiques in your own context, name CLI files in `<run>/io/` with a random token per seat (for example from `python3 -c 'import secrets; print(secrets.token_hex(4))'`) rather than the seat, and write everything except the brief to `<scratch>` only after Stage 3 (or when the council stops early).
 
 ### Stage 0: Frame the brief
