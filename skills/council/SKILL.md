@@ -104,7 +104,22 @@ Rules for the line-up:
 
 ## Process
 
-Between stages, show the user only a one-line progress note (for example `Stage 1 done. Starting peer review…`), plus anything they might act on: the seat picker, the line-up, missing models and `UNAVAILABLE` seats. Don't share reviewers' verdicts, findings or scores before the final verdict, where the chair can put them in context.
+Show progress as a checklist that stays on screen and updates as the council runs, with one row per step:
+
+1. Snapshot the target and resolve models
+2. Write the brief and choose seats
+3. Stage 1: independent reviews
+4. Stage 2: anonymised peer ranking (leave it out with `--light`)
+5. Stage 3: chair's verdict
+6. Write the transcript and report
+
+Create it before Stage 0 with every row pending, mark a row in progress when its step starts and done when it ends, and mark it blocked if the council stops there. Keep the rows to these steps, without models, seats or results. If Stage 2 is skipped because fewer than 2 reviews came back, mark its row done and add `(skipped)` to its title. How to show it:
+
+- **GitHub Copilot (CLI or app):** use the session's `todos` table through the `sql` tool, which the Copilot app shows as a checklist in its Plan tab. Use row IDs starting with `council-` (for example `council-stage1`), delete any left from an earlier council in the session (`DELETE FROM todos WHERE id LIKE 'council-%'`) before inserting, and don't touch other rows.
+- **Claude Code:** use `TodoWrite`.
+- **Anywhere else:** start each progress note with the checklist as a Markdown task list (`- [x]` for done, `- [ ]` otherwise, with `(in progress)` after the current step).
+
+Besides the checklist, show the user only what they might act on: the seat picker, the line-up, missing models and `UNAVAILABLE` seats. Don't share reviewers' verdicts, findings or scores before the final verdict, where the chair can put them in context.
 
 Each run uses two new folders, named with one run ID, so runs at the same time, and reruns, never share or overwrite a folder:
 
@@ -233,7 +248,7 @@ FINAL RANKING: <label>, <label>, ...
 
 3. Read each `FINAL RANKING` line and turn them into a **peer score** for each review using a Borda count. Each ranker sees n−1 reviews (all but its own), so first place gets n−2 points, then n−3, down to 0 for last. Add up each review's points across the rankers that saw it and returned a valid ballot, then scale to **0–10**: score = total ÷ ((number of those rankers) × (n−2)) × 10, rounded to one decimal place. 10 means every ranker that saw it put it first; 0 means every one put it last. Don't try to break ties: reviews with the same score share it, and the chair weighs them equally. If no valid ballot covers a review (for example, only its own author's ballot survived), its peer score is `N/A`: the chair doesn't weight it by ranking. If every review is `N/A`, treat Stage 2 ranking as not having run.
 4. A ranker has failed if it errors, returns nothing, hasn't finished after 15 minutes (stop it) or, when ranking was requested, doesn't end with a `FINAL RANKING` line that lists each label it was shown exactly once and no others. Retry it once. If it fails again, drop only its critique: its seat stays in the council (never mark it `UNAVAILABLE` for a Stage 2 failure), its Stage 1 review stays in, and the other rankers' ballots for it still count. Note the missing critique in the final report.
-5. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Tell the user only `Stage 2 done. Handing to the chair (<model>)…`.
+5. Don't show the peer scores yet: they appear in the final verdict, where the findings explain them. Only update the checklist.
 
 With only 2 reviews, each ranker sees just one other review, so there's nothing to rank: still run steps 1, 2 and 4 so the reviewers challenge each other's findings, but drop the ranking request, the `FINAL RANKING` check and the peer scores.
 
