@@ -57,6 +57,8 @@ The council uses models from Anthropic, OpenAI and Google. Before sharing privat
 
   Without either, only the Anthropic seats have a model. You can still put Claude models on the other seats with `--models` (they then run as Claude sub-agents), but the skill reports that as a fallback, not a real council.
 
+For code and PRs, peer reviewers receive only the other reviewers' findings and open questions to reduce token use. For plans and ideas, they receive full reviews. The chair always receives full anonymised reviews.
+
 Reports distinguish independent findings from peer confirmations and discoveries during peer review. The transcript contains the original reviews and critiques by anonymous label, with a separate `mapping.md` key.
 
 Run the bookkeeping tests from the repository root with `python3 -B -m unittest discover -s tests`.

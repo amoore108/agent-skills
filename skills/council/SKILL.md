@@ -190,7 +190,11 @@ Prepare copies of the accepted reviews in label order, removing model names, pro
 
 ### Stage 2: Anonymised peer ranking (parallel)
 
-1. Start a fresh [ranker](references/prompts.md#ranker) for each returning reviewer on its Stage 1 model. Include all anonymised reviews **except its own** in the prompt. With only two reviews, remove the ranking request and `FINAL RANKING` instructions; still exchange critiques.
+1. Start a fresh [ranker](references/prompts.md#ranker) for each returning reviewer on its Stage 1 model. Include all reviews **except its own**, using the original labels. Prepare the following inputs once for Stage 2 only:
+   - **Code reviews (diffs, PRs, files or folders):** copy only `## Findings` and `## Open questions` verbatim from each anonymised review. Preserve finding numbers, severity, locations, reasoning, evidence and fixes. Don't summarise. Omit `## Verdict`, `## Viability` and `## Strengths`.
+   - **Other targets, including plans, plan files and ideas:** use complete anonymised reviews so rankers can weigh the trade-offs.
+
+   With only two reviews, use the same inputs but remove the ranking request and `FINAL RANKING` instructions; still exchange critiques.
 2. Save each candidate in `io/` and run `<helper> check <run> <author-label> <candidate-path>`. This checks for a non-empty critique and, when ranking, exactly one occurrence of each other label on the final ranking line. Copy only passing candidates to `stage2/<author-label>.md`.
 3. On invalid output, runner error or timeout (stop after 15 minutes), retry once. If both attempts fail, report the missing critique but keep the Stage 1 review and ballots for it. Never mark a seat `UNAVAILABLE` for this. Report file or helper errors separately; don't mistake them for invalid votes.
 
@@ -198,7 +202,7 @@ Prepare copies of the accepted reviews in label order, removing model names, pro
 
 Run `<helper> scores <run>` even with `--light`. Check `total` matches the accepted Stage 1 count. The helper scales each review's Borda points against the maximum possible from valid ballots covering it (0–10, one decimal). Ties have equal weight. `null` means `N/A`; an empty `scores` object means no ranking. Omit ranking instructions and the score column in that case. Stop and report any bookkeeping error rather than guessing.
 
-Start a separate chair using the [chair prompt](references/prompts.md#chair) and [report format](references/report-format.md). Supply the brief, anonymised Stage 1 copies, scores by label and similarly scrubbed Stage 2 copies headed `Critique by Review <X>` using the author's Stage 1 label. Keep the mapping private.
+Start a separate chair using the [chair prompt](references/prompts.md#chair) and [report format](references/report-format.md). Supply the brief, **complete anonymised Stage 1 reviews** (never the Stage 2 extracts), scores by label and similarly scrubbed Stage 2 critiques headed `Critique by Review <X>` using the author's Stage 1 label. Keep the mapping private.
 
 The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'.
 
