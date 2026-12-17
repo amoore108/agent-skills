@@ -44,9 +44,11 @@ Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council). Full
 
 ### Requirements
 
-The council's seats use models from different providers (Anthropic, OpenAI and Google). For a private repository, it tells you which providers the code will be sent to before it starts.
+Install the whole skill directory, including `references/` and `scripts/`. Both hosts need **Python 3.8+** (`python3`, standard library only) for anonymous labels, ballot checks, scoring and transcript archiving.
 
-- **GitHub Copilot (CLI or app):** nothing extra. Copilot can start sub-agents on any model in your plan.
+The council uses models from Anthropic, OpenAI and Google. Before sharing private material with another provider or through another service, it asks you to confirm the final reviewers and chair. Unknown visibility counts as private. If confirmation is needed but unavailable, the run stops.
+
+- **GitHub Copilot (CLI or app):** Copilot can start sub-agents on models in your plan.
 - **Claude Code:** it can only start Anthropic sub-agents, so other providers' seats run through a CLI in the shell. Install at least one:
   - [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli) (`copilot`), which covers OpenAI and Google models.
   - [Codex CLI](https://github.com/openai/codex) (`codex`), which covers OpenAI models only.
@@ -54,6 +56,10 @@ The council's seats use models from different providers (Anthropic, OpenAI and G
   Codex can't list its models, so with Codex alone the council uses Codex's configured default model for one OpenAI seat. Name a model with `--models` (for example `--models architecture=<model>`) to seat the second.
 
   Without either, only the Anthropic seats have a model. You can still put Claude models on the other seats with `--models` (they then run as Claude sub-agents), but the skill reports that as a fallback, not a real council.
+
+Reports distinguish independent findings from peer confirmations and discoveries during peer review. The transcript contains the original reviews and critiques by anonymous label, with a separate `mapping.md` key.
+
+Run the bookkeeping tests from the repository root with `python3 -B -m unittest discover -s tests`.
 
 ## Licence
 
