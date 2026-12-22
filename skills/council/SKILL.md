@@ -53,8 +53,8 @@ Which provider gets which emphasis matters much less than the seats being on dif
 Run steps 1–5 provisionally for the picker, then repeat allocation for **only the final seats** before step 6. Reserve explicit overrides first, then allocate distinct models in seat-table order. For example, without `security`, `architecture` gets the strongest available OpenAI model. Don't rely on remembered names.
 
 1. **List the available models.** In Copilot (CLI or app), use the model list in the `task` tool's `model` parameter, or run `copilot help config` and read the `model` list. In Claude Code, the `opus` and `sonnet` aliases always point to the latest Claude models; for other providers, use the `copilot help config` list if `copilot` is installed. Codex has no command that lists models: if `codex` is the only CLI for OpenAI seats, see step 5.
-2. **Pick each seat's model:** the newest, most capable general-purpose model from that seat's provider. Prefer the highest version number, then the flagship tier over smaller ones. Skip fast, cheap or narrow variants (for example `flash`, `mini`, `haiku` or code-only models) unless nothing else is available. If two seats share a provider, give them different models.
-3. **Pick the chair** the same way, from the Anthropic flagship by default.
+2. **Pick each seat's model:** the newest, most capable general-purpose model from that seat's provider. Prefer the highest version number, then the flagship tier over smaller ones. Skip fast, cheap or narrow variants (for example `flash`, `mini`, `haiku` or code-only models) unless nothing else is available. If two seats share a provider, give them different models. **Anthropic seats are the exception:** use the newest Opus for the first one seated and the newest Sonnet for the second. Don't pick Fable automatically, because it costs more; use it only if the user names it with `--models` or `--chair`.
+3. **Pick the chair:** the newest Opus, unless `--chair` names another model.
 4. **Pick a runner** for each seat and the chair. The runner follows the model's provider, not the seat, so a `--models` or `--chair` override can change it:
    - **Copilot (CLI or app):** the `task` tool, for every model.
    - **Claude Code:** the Task tool for Anthropic models. For other providers, the `copilot` CLI if it's installed, otherwise the `codex` CLI for OpenAI models. Google models need `copilot`.
@@ -66,10 +66,10 @@ Run steps 1–5 provisionally for the picker, then repeat allocation for **only 
 
    | Seat | Model |
    |---|---|
-   | `correctness` | claude-opus-5.5 |
-   | `security` | gpt-6.2-sol |
+   | `correctness` | <resolved model> |
+   | `security` | <resolved model> |
 
-   👑 **Chair:** claude-opus-5.5
+   👑 **Chair:** <resolved model>
 
    Agent runs: 5 (2 reviews, 2 peer reviews, 1 chair), plus any retries
 
@@ -94,11 +94,11 @@ If tier names don't make the order clear, pick the model the tool's own list or 
 - `--all` seats all five. `--only a,b` seats exactly those. `--skip a,b` starts from the automatic choice and removes those. If the user names seats, do exactly what they ask. If `--only` or `--skip` names a seat ID that isn't in the table above, say so and stop.
 - A council needs **at least 2 seats**. If only one would be seated, say so and suggest a normal single-model review instead of running the council.
 
-**Chair:** the newest Anthropic flagship by default (or `--chair`). It may share a model with a seat. Stage 3 anonymises the reviews so the chair can't favour a seat by name. It may still lean towards its own style, but having to check every finding itself limits that.
+**Chair:** the newest Opus by default (or `--chair`). It may share a model with a seat. Stage 3 anonymises the reviews so the chair can't favour a seat by name. It may still lean towards its own style, but having to check every finding itself limits that.
 
 Rules for the line-up:
 
-- `--models seat=model,…` sets the model for each named seat (for example `--models security=gpt-6.2-sol,accessibility=gemini-4-hydrogen`); seats it doesn't name keep their resolved model. `--chair` replaces the chair. If the user names models, use exactly those. It doesn't change which seats are seated: if it names an unknown seat ID or a seat that isn't seated, say so and stop.
+- `--models seat=model,…` sets the model for each named seat (for example `--models security=<model>,accessibility=<model>`); seats it doesn't name keep their resolved model. `--chair` replaces the chair. If the user names models, use exactly those. It doesn't change which seats are seated: if it names an unknown seat ID or a seat that isn't seated, say so and stop.
 - If a seat's provider has no model available, **say so and don't quietly move the seat to another provider**. Carry on only if at least 2 seats are left and they still cover the seats the user explicitly asked for; otherwise stop and report which are missing.
 - Reject duplicate reviewer models rather than changing explicit overrides. The chair may share a model. If the chair is unavailable, stop before launching reviewers. A single provider is a fallback, not a council: say so in the report.
 
@@ -222,7 +222,7 @@ For a successful verdict, replace label references with models, fill in emphases
 - `--only a,b`: seat exactly these seats, for example `--only correctness,architecture`.
 - `--skip a,b`: choose automatically, then remove these seats, for example `--skip security,performance`.
 - `--light`: skip Stage 2. Reviewers answer in parallel and the chair combines the reviews directly. Cheaper and faster, but weaker at filtering out wrong findings.
-- `--models seat=model,…` / `--chair m`: set the models of named seats, or the chair, for example `--models security=gpt-6.2-sol`.
+- `--models seat=model,…` / `--chair m`: set the models of named seats, or the chair, for example `--models security=<model>`.
 - A focus given by the user (for example, "focus on accessibility") is added to every seat's prompt; it doesn't replace the seat's own emphasis.
 
 ## Guardrails
