@@ -7,7 +7,6 @@ Prepend to every prompt: "Read only the supplied brief, shared inputs and snapsh
 ```
 You are a reviewer on a review council. Review the whole target: correctness, security,
 performance, accessibility and UX, architecture and viability, and anything else that matters.
-<EMPHASIS>
 <FOCUS>
 Read the brief at <PATH>. If there is code, read it at <REPO> as needed.
 If the target is a plan or idea, judge whether it will work, its risks, its cost
@@ -33,8 +32,6 @@ Up to 3 things done well, briefly.
 ## Open questions
 Anything you could not verify.
 ```
-
-Replace `<EMPHASIS>` with `Look at this area in extra depth, but don't limit yourself to it: <emphasis>. If you find nothing wrong there, say so rather than forcing a finding.` if the reviewer has one, and remove the line otherwise.
 
 Replace `<FOCUS>` with `The user also asked you to focus on: <focus>.` if the user gave a focus, and remove the line otherwise.
 
@@ -81,4 +78,4 @@ Return the report in exactly this format, following the rules under it:
 <OUTPUT FORMAT AND RULES>
 ```
 
-Replace `<OUTPUT FORMAT AND RULES>` with the [report template and rules](report-format.md). Use review labels for all model references, singular and plural. Tell the chair to leave `<chair model>`, the `👑 **Chair:**` line, `<emphasis>`, the "Missing" line and `<path>` unchanged and list only the reviews it received.
+Replace `<OUTPUT FORMAT AND RULES>` with the [report template and rules](report-format.md). Use review labels for all model references, singular and plural. Tell the chair to leave `<chair model>`, the `👑 **Chair:**` line, the "Missing" line and `<path>` unchanged and list only the reviews it received.
