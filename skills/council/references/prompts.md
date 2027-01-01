@@ -1,6 +1,6 @@
 # Council prompts
 
-Prepend to every prompt: "Read only the supplied brief, shared inputs and snapshot. Do not inspect other run files, session history or the transcript."
+Prepend to every prompt: "Read only the supplied brief, shared inputs and snapshot. Do not inspect other run files, session history or the transcript. Cite code as plain `path:line`, with the path relative to the repository root (for example `src/app.ts:42`). Never cite or link to the snapshot's own location, because it's deleted when the council ends."
 
 ## Reviewer
 

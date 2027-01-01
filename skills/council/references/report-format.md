@@ -53,4 +53,4 @@ Full transcript: `<path>`
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
 - **Council table:** list the reviewers in label order, then any marked `UNAVAILABLE`. Leave out the "Missing" line if every provider had a reviewer or the user named the models.
 
-Keep it brief: link to `file:line` rather than quoting code. The orchestrator saves the transcript and fills in its path.
+Keep it brief: cite `file:line`, relative to the repository root, rather than quoting code. The orchestrator saves the transcript and fills in its path.
