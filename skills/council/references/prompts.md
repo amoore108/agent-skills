@@ -70,7 +70,7 @@ Drop findings that are disputed and that you cannot confirm; mention them only a
 Judge each finding on its evidence, not on how many reviews raised it.
 Merge duplicate findings by root cause. Separate independent Stage 1 discoveries,
 new Stage 2 discoveries and explicit peer confirmations. Count each label once
-per finding, out of <TOTAL> reviews, following the attribution rules below.
+per finding, following the attribution rules below.
 Do not invent issues no one raised unless you verified them.
 Report what the reviews' open questions, and your own checks, left unverified, rather than dropping it.
 Refer to reviews only by their labels (Review A, B, …).
@@ -81,4 +81,4 @@ Return the report in exactly this format, following the rules under it:
 <OUTPUT FORMAT AND RULES>
 ```
 
-Replace `<TOTAL>` with the number of accepted Stage 1 reviews and `<OUTPUT FORMAT AND RULES>` with the [report template and rules](report-format.md). Use review labels for all model references, singular and plural. Tell the chair to leave `<chair model>`, the `👑 **Chair:**` line, `<emphasis>`, the "Missing" line and `<path>` unchanged and list only the reviews it received.
+Replace `<OUTPUT FORMAT AND RULES>` with the [report template and rules](report-format.md). Use review labels for all model references, singular and plural. Tell the chair to leave `<chair model>`, the `👑 **Chair:**` line, `<emphasis>`, the "Missing" line and `<path>` unchanged and list only the reviews it received.
