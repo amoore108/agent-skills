@@ -195,7 +195,7 @@ On completion or early exit after reviews start, run `<helper> archive <run> <sc
 
 Write `<scratch>/mapping.md` with label → provider → model → emphasis, chair, PR head/base SHAs or snapshot tree if applicable, missing providers, unavailable reviewers, missing critiques, retries and failures. Only after successful archiving remove the temporary stage copies.
 
-For a successful verdict, replace label references with models, fill in emphases, chair, missing providers and transcript path. Add missing critiques and a row for each `UNAVAILABLE` reviewer, plus a `Not verified` bullet explaining the lost opinion. Save the finished report as `<scratch>/verdict.md` and show it to the user.
+For a successful verdict, replace label references with models, fill in emphases, chair, missing providers and transcript path. Add missing critiques and a row for each `UNAVAILABLE` reviewer, plus a `Not verified` bullet explaining the lost opinion. Rewrite any path that still points into `<run>/repo` or `<run>/clone` as relative to the repository root, because those folders are deleted. Save the finished report as `<scratch>/verdict.md` and show it to the user.
 
 ## Options
 
