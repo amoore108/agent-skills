@@ -8,17 +8,17 @@
 <One sentence on viability.>
 
 ## Must fix
-1. **<Problem in a few words>** · <n>/<total> agree\
+1. **<Problem in a few words>** · found by <n>, confirmed by <n>\
    `<file:line>` · Raised independently by <models> · Confirmed by <models>\
    <Why it matters, one or two sentences.>\
    **Fix:** <concrete fix>
 
 ## Should fix
-1. **<Problem>** · <n>/<total> agree\
+1. **<Problem>** · found by <n>, confirmed by <n>\
    …
 
 ## Could improve
-1. **<Problem>** · <n>/<total> agree\
+1. **<Problem>** · found by <n>, confirmed by <n>\
    …
 
 ## Disputed
@@ -45,9 +45,9 @@ Full transcript: `<path>`
 
 - **Verdict:** apply the first matching criterion. 🛑 Do not proceed if the approach is fundamentally unsuitable, ⚠️ Rework for blockers or substantial changes, ✅ Ship with changes for major findings without blockers, otherwise ✅ Ship (minor suggestions are fine). Score viability separately using judgement, not a conversion table.
 - **Sections by severity:** Must fix holds blockers (it would break, lose data, expose a vulnerability or otherwise shouldn't ship as is), Should fix holds major findings (real problems that don't block shipping) and Could improve holds minor ones (polish and nice-to-haves). The section is the severity, so don't tag findings with it. Use the chair's own judgement of severity, not the highest a reviewer gave.
-- **Findings:** use the same format in every severity section, highest agreement first. End continued lines with `\`. Leave out "and critiques" in the introduction with `--light`.
-- **Attribution:** group labels by `Raised independently by` (Stage 1), `Raised during peer review by` (new Stage 2 discoveries) and `Confirmed by` (explicitly verified in a critique). Omit empty groups. Count each reviewer once, in the first applicable group. Silence doesn't count. For example, `3/3 agree` might mean `Raised independently by A, B · Confirmed by C`, not three independent discoveries.
-- **Agreement:** the numerator is the number of distinct labels across those groups; the denominator is all returned Stage 1 reviews, including authors of missing critiques but not `UNAVAILABLE` reviewers. A new finding from ranker C alone is `1/3 agree` in a three-review council, even if the chair verifies it. For chair-only findings write `Raised by the chair` without a count.
+- **Findings:** use the same format in every severity section, most independent discoveries first, then most confirmations. End continued lines with `\`. Leave out "and critiques" in the introduction with `--light`.
+- **Attribution:** group labels by `Raised independently by` (Stage 1), `Raised during critiques by` (new Stage 2 discoveries) and `Confirmed by` (explicitly verified in a critique). Omit empty groups. Count each reviewer once, in the first applicable group. Silence doesn't count.
+- **Counts:** the heading gives the size of each group, so confirmations aren't mistaken for independent discoveries. Leave out a count of 0. For example, a finding raised independently by A and B and confirmed by C is `found by 2, confirmed by 1`. A finding first raised in C's critique is `found by 1 during critiques`. For chair-only findings write `raised by the chair`. The introduction gives the number of reviews: all returned Stage 1 reviews, but not `UNAVAILABLE` reviewers.
 - **Not verified:** the reviewers' open questions, and anything the chair couldn't check either, that could change the verdict: for example untested paths, runtime behaviour or files no one could read. Leave out ones the chair resolved, and trivia. This keeps gaps in what the council checked visible, rather than letting a clean report imply full coverage.
 - **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed, Not verified or Strengths when they're empty.
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
