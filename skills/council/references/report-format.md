@@ -31,9 +31,7 @@
 - …
 
 ## Council
-| Model | Extra depth |
-|---|---|
-| <model, plus UNAVAILABLE if it failed> | <emphasis, or –> |
+**Reviewers:** <model, plus UNAVAILABLE if it failed>, …
 
 👑 **Chair:** <model>
 
@@ -51,6 +49,6 @@ Full transcript: `<path>`
 - **Not verified:** the reviewers' open questions, and anything the chair couldn't check either, that could change the verdict: for example untested paths, runtime behaviour or files no one could read. Leave out ones the chair resolved, and trivia. This keeps gaps in what the council checked visible, rather than letting a clean report imply full coverage.
 - **Empty sections:** if there's nothing to must-fix, replace that section with the line `No blockers.` Leave out Should fix, Could improve, Disputed, Not verified or Strengths when they're empty.
 - **Disputed icons:** ⚠️ unconfirmed (noted elsewhere if relevant), ❌ rejected, ✅ confirmed but not a problem. Group the items in that order, from most to least likely to need action.
-- **Council table:** list the reviewers in label order, then any marked `UNAVAILABLE`. Leave out the "Missing" line if every provider had a reviewer or the user named the models.
+- **Reviewers:** list the reviewers in label order, then any marked `UNAVAILABLE`. Leave out the "Missing" line if every provider had a reviewer or the user named the models.
 
 Keep it brief: cite `file:line`, relative to the repository root, rather than quoting code. The orchestrator saves the transcript and fills in its path.

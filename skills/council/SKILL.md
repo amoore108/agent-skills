@@ -6,7 +6,7 @@ argument-hint: "[target: diff | PR number/URL | file paths | plan or idea] [--mo
 
 # Council
 
-Several reviewers, each running on a **different model**, review the whole target independently. Some also get an **emphasis**, an area to look at in extra depth, but none is limited to it. They then check each other's findings without seeing who wrote them, and a chair combines the results into one verdict. Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council): first opinions, anonymised peer review, chair synthesis.
+Several reviewers, each running on a **different model**, review the whole target independently. They then check each other's findings without seeing who wrote them, and a chair combines the results into one verdict. Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council): first opinions, anonymised peer review, chair synthesis.
 
 A single model tends to miss the same things every time. Different models reviewing the same scope bring out issues that one reviewer would miss, and when several of them raise the same issue on their own, it is more likely to be real. The critiques make reviewers challenge each other's weak or invented findings.
 
@@ -56,11 +56,7 @@ Don't rely on remembered model names.
    ```markdown
    **Council line-up**
 
-   | Reviewer | Extra depth |
-   |---|---|
-   | <resolved model> | <emphasis, or –> |
-   | <resolved model> | <emphasis, or –> |
-   | <resolved model> | <emphasis, or –> |
+   **Reviewers:** <resolved model>, <resolved model>, <resolved model>
 
    👑 **Chair:** <resolved model>
 
@@ -80,18 +76,6 @@ Rules for the line-up:
 - If the user names models, use exactly those. If one isn't available, or the same model is named twice, say so and stop.
 - If all the named models are from one provider, run them, but say in the report that it's a fallback, not a real council.
 - If the chair is unavailable, stop before launching reviewers.
-
-### Emphases
-
-An emphasis is an optional hint to look at one area in extra depth. Give out only those that fit the target, each to one reviewer, spread as evenly as possible. A reviewer can have none or more than one, and any model can take any emphasis.
-
-| Emphasis | Give it when the target touches |
-|---|---|
-| **Correctness:** logic errors, edge cases, broken behaviour, test gaps, regressions | any code, or a plan with implementation detail |
-| **Security and robustness:** injection, unsafe input, secrets, error handling, failure modes, concurrency | user input, untrusted content, auth, cookies, headers, secrets, data fetching, server code, dependencies or CI |
-| **Accessibility and UX:** semantic markup, keyboard and focus, screen readers, contrast, motion, content and copy | UI, markup, styles, copy or anything users see or interact with |
-| **Performance:** runtime and bundle cost, rendering, network, caching, mobile and low-bandwidth users | client-side JavaScript, rendering, assets, data loading, caching or hot server paths |
-| **Architecture and viability:** design fit, maintainability, simpler alternatives, scope, whether this should be built at all | a plan or idea, or a change to structure, interfaces or dependencies |
 
 ## Process
 
@@ -159,7 +143,7 @@ Give agents only anonymised copies in prompts, never the original paths. Limit t
    - what is out of scope
    Describe the target neutrally. Don't include your own opinion of it.
 5. If the goal can't be worked out from the target or context, ask the user **one** clarifying question, then continue.
-6. **Choose the line-up:** [resolve the models](#resolving-models), then give out any [emphases](#emphases) that fit.
+6. **Choose the line-up:** [resolve the models](#resolving-models).
 7. **Check sharing.** Check [runners](references/runners.md) and show the final line-up. Check the target repository's visibility (`gh repo view <owner>/<repo> --json visibility`), using the PR's repository for a PR. Treat unknown visibility, local-only material, unpublished changes, private linked context and non-public plans as private even in a public repository.
 
    For private material, list every final provider and route (including the chair). Before any agent runs, require explicit confirmation for any provider or route beyond this session's, including uncertain ones. Naming models with `--models` isn't consent. If confirmation is required but declined, unanswered or unavailable, stop. Repeat the check if the recipients change. Never share secrets or material prohibited by policy.
@@ -170,7 +154,7 @@ Run `<helper> labels <reviewer-count>` once. Assign the returned letters in line
 
 **A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing `## Verdict`, `## Viability` or `## Findings`. Retry once. If it fails again, mark it `UNAVAILABLE` and report it. Count only returned reviews from now on, even for models the user named. If fewer than two returned, skip the critiques and the chair and [finish without a verdict](#finish-the-transcript-and-report).
 
-Prepare copies of the accepted reviews in label order, removing model names, provider hints and mentions of the emphasis without changing evidence or finding numbers. Never edit the originals. With `--light`, go straight to Stage 3.
+Prepare copies of the accepted reviews in label order, removing model names and provider hints without changing evidence or finding numbers. Never edit the originals. With `--light`, go straight to Stage 3.
 
 ### Stage 2: Anonymised critiques (parallel)
 
@@ -191,18 +175,18 @@ The chair returns the report in that format, using review labels wherever a mode
 
 ### Finish the transcript and report
 
-On completion or early exit after reviews start, run `<helper> archive <run> <scratch>` to copy the original label-named responses byte for byte. **If there is no verdict**, add `--failure "<reason and run details>"` to that same command. Include the label-to-model and emphasis key, unavailable reviewers and missing critiques. Show the generated `verdict.md` without inventing a verdict. Report any archive failure and retain the originals.
+On completion or early exit after reviews start, run `<helper> archive <run> <scratch>` to copy the original label-named responses byte for byte. **If there is no verdict**, add `--failure "<reason and run details>"` to that same command. Include the label-to-model key, unavailable reviewers and missing critiques. Show the generated `verdict.md` without inventing a verdict. Report any archive failure and retain the originals.
 
-Write `<scratch>/mapping.md` with label → provider → model → emphasis, chair, PR head/base SHAs or snapshot tree if applicable, missing providers, unavailable reviewers, missing critiques, retries and failures. Only after successful archiving remove the temporary stage copies.
+Write `<scratch>/mapping.md` with label → provider → model, chair, PR head/base SHAs or snapshot tree if applicable, missing providers, unavailable reviewers, missing critiques, retries and failures. Only after successful archiving remove the temporary stage copies.
 
-For a successful verdict, replace label references with models, fill in emphases, chair, missing providers and transcript path. Add missing critiques and a row for each `UNAVAILABLE` reviewer, plus a `Not verified` bullet explaining the lost opinion. Rewrite any path that still points into `<run>/repo` or `<run>/clone` as relative to the repository root, because those folders are deleted. Save the finished report as `<scratch>/verdict.md` and show it to the user.
+For a successful verdict, replace label references with models, fill in the chair, missing providers and transcript path. Add missing critiques and list each `UNAVAILABLE` reviewer on the "Reviewers" line, plus a `Not verified` bullet explaining the lost opinion. Rewrite any path that still points into `<run>/repo` or `<run>/clone` as relative to the repository root, because those folders are deleted. Save the finished report as `<scratch>/verdict.md` and show it to the user.
 
 ## Options
 
 - `--light`: skip Stage 2. Reviewers answer in parallel and the chair combines the reviews directly. Cheaper and faster, but weaker at filtering out wrong findings.
 - `--models a,b,…`: use exactly these 2 to 5 reviewer models.
 - `--chair m`: set the chair's model.
-- A focus given by the user (for example, "focus on accessibility") is added to every reviewer's prompt; it doesn't replace any emphasis.
+- A focus given by the user (for example, "focus on accessibility") is added to every reviewer's prompt.
 
 `--all`, `--only`, `--skip` and `--models seat=model` no longer exist. If the user passes one, say so, point them to `--models a,b,…` or a focus, and stop.
 
