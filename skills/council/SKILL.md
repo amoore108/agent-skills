@@ -1,14 +1,14 @@
 ---
 name: council
-description: Convene a council of different AI models to review code, a PR, a plan or an idea, peer-rank each other's reviews anonymously, and return a chair's verdict on viability and improvements. Use ONLY when the user explicitly invokes /council or asks for "the council" by name (e.g. "council this", "ask the council"). It is expensive, so never use it for general review, pressure-testing or viability requests that don't mention the council.
+description: Convene a council of different AI models to review code, a PR, a plan or an idea, critique each other's reviews anonymously, and return a chair's verdict on viability and improvements. Use ONLY when the user explicitly invokes /council or asks for "the council" by name (e.g. "council this", "ask the council"). It is expensive, so never use it for general review, pressure-testing or viability requests that don't mention the council.
 argument-hint: "[target: diff | PR number/URL | file paths | plan or idea] [--models a,b,... --chair m --light]"
 ---
 
 # Council
 
-Several reviewers, each running on a **different model**, review the whole target independently. Some also get an **emphasis**, an area to look at in extra depth, but none is limited to it. They then rank each other's reviews without seeing who wrote them, and a chair combines the results into one verdict. Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council): first opinions, anonymised peer review, chair synthesis.
+Several reviewers, each running on a **different model**, review the whole target independently. Some also get an **emphasis**, an area to look at in extra depth, but none is limited to it. They then check each other's findings without seeing who wrote them, and a chair combines the results into one verdict. Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council): first opinions, anonymised peer review, chair synthesis.
 
-A single model tends to miss the same things every time. Different models reviewing the same scope bring out issues that one reviewer would miss, and when several of them raise the same issue on their own, it is more likely to be real. The peer ranking compares like with like and makes reviewers challenge each other's weak or invented findings.
+A single model tends to miss the same things every time. Different models reviewing the same scope bring out issues that one reviewer would miss, and when several of them raise the same issue on their own, it is more likely to be real. The critiques make reviewers challenge each other's weak or invented findings.
 
 ## When to use
 
@@ -64,7 +64,7 @@ Don't rely on remembered model names.
 
    👑 **Chair:** <resolved model>
 
-   Agent runs: 7 (3 reviews, 3 peer reviews, 1 chair), plus any retries
+   Agent runs: 7 (3 reviews, 3 critiques, 1 chair), plus any retries
 
    Read-only relies on the prompt for: <models>, chair
 
@@ -95,14 +95,14 @@ An emphasis is an optional hint to look at one area in extra depth. Give out onl
 
 ## Process
 
-Use the installed skill directory (the folder containing this `SKILL.md`) for all reference and script paths, never the target snapshot. Check `python3` (3.8+) is available before starting; otherwise explain the requirement and stop. Below, `<helper>` means `python3 -I "<skill>/scripts/ranking.py"`. Quote paths and pass data as arguments, never as shell code.
+Use the installed skill directory (the folder containing this `SKILL.md`) for all reference and script paths, never the target snapshot. Check `python3` (3.8+) is available before starting; otherwise explain the requirement and stop. Below, `<helper>` means `python3 -I "<skill>/scripts/transcript.py"`. Quote paths and pass data as arguments, never as shell code.
 
 Create the run folder below first, then show a persistent checklist:
 
 1. Snapshot the target
 2. Write the brief and show the final line-up
 3. Stage 1: independent reviews
-4. Stage 2: anonymised peer ranking (leave it out with `--light`)
+4. Stage 2: anonymised critiques (leave it out with `--light`)
 5. Stage 3: chair's verdict
 6. Write the transcript and report
 
@@ -112,11 +112,11 @@ Start with every row pending. Mark each in progress, then done or blocked. Mark 
 - **Claude Code:** use `TodoWrite`.
 - **Anywhere else:** start each progress note with the checklist as a Markdown task list (`- [x]` for done, `- [ ]` otherwise, with `(in progress)` after the current step).
 
-Besides the checklist, show the user only what they might act on: warnings, the line-up, missing models and `UNAVAILABLE` reviewers. Don't share reviewers' verdicts, findings or scores before the final verdict, where the chair can put them in context.
+Besides the checklist, show the user only what they might act on: warnings, the line-up, missing models and `UNAVAILABLE` reviewers. Don't share reviewers' verdicts or findings before the final verdict, where the chair can put them in context.
 
 Each run uses two new folders, named with one run ID, so runs at the same time, and reruns, never share or overwrite a folder:
 
-- **Run folder** (`<run>`): create it with `mktemp -d "$(cd "${TMPDIR:-/tmp}" && pwd -P)/council-$(date +%Y%m%d%H%M%S)-XXXXXX"`, which adds a random suffix and fails rather than reuse an existing folder. The run ID is its name after `council-`. On macOS, `$TMPDIR` is a symlinked path ending in `/`, so `pwd -P` gives the real path, which the tools report. Holds `shared/` (the brief and inputs such as diffs: the only files reviewers, rankers and the chair are pointed at), `repo/` (the snapshot of the code under review, if there is any), `clone/` (only if a PR's repository has to be cloned) and `io/` (prompt and output files for CLI reviewers). Never put it inside the session files folder: the app shows every file there as an artifact.
+- **Run folder** (`<run>`): create it with `mktemp -d "$(cd "${TMPDIR:-/tmp}" && pwd -P)/council-$(date +%Y%m%d%H%M%S)-XXXXXX"`, which adds a random suffix and fails rather than reuse an existing folder. The run ID is its name after `council-`. On macOS, `$TMPDIR` is a symlinked path ending in `/`, so `pwd -P` gives the real path, which the tools report. Holds `shared/` (the brief and inputs such as diffs: the only files reviewers, critics and the chair are pointed at), `repo/` (the snapshot of the code under review, if there is any), `clone/` (only if a PR's repository has to be cloned) and `io/` (prompt and output files for CLI reviewers). Never put it inside the session files folder: the app shows every file there as an artifact.
 - **Transcript folder** (`<scratch>`): `council/<run ID>/` in the session files folder if there is one, otherwise `<run>/transcript/`. Holds the brief, label-named originals, `mapping.md` and the verdict. Only the orchestrator reads it: never point an agent at it or pass it to `--add-dir`.
 
 Create both before writing anything: `mkdir -p <run>/shared <run>/io <scratch>` after the `mktemp`. Don't create `<run>/clone` in advance, because `gh repo clone` needs it not to exist.
@@ -168,25 +168,22 @@ Give agents only anonymised copies in prompts, never the original paths. Limit t
 
 Run `<helper> labels <reviewer-count>` once. Assign the returned letters in line-up order and keep them fixed, including on retries. Never give a reviewer its own label. Start every reviewer **at the same time** using the [reviewer prompt](references/prompts.md#reviewer) and [runner instructions](references/runners.md). Reviewers must not see each other's output. In all prompts `<PATH>` is `<run>/shared/brief.md` and `<REPO>` is `<run>/repo` (omit for plans without code).
 
-**A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing `## Verdict`, `## Viability` or `## Findings`. Retry once. If it fails again, mark it `UNAVAILABLE` and report it. Count only returned reviews from now on, even for models the user named. If fewer than two returned, skip peer review and the chair and [finish without a verdict](#finish-the-transcript-and-report).
+**A reviewer has failed** if it errors, returns nothing, hasn't finished after 15 minutes (stop it), or its output is missing `## Verdict`, `## Viability` or `## Findings`. Retry once. If it fails again, mark it `UNAVAILABLE` and report it. Count only returned reviews from now on, even for models the user named. If fewer than two returned, skip the critiques and the chair and [finish without a verdict](#finish-the-transcript-and-report).
 
 Prepare copies of the accepted reviews in label order, removing model names, provider hints and mentions of the emphasis without changing evidence or finding numbers. Never edit the originals. With `--light`, go straight to Stage 3.
 
-### Stage 2: Anonymised peer ranking (parallel)
+### Stage 2: Anonymised critiques (parallel)
 
-1. Start a fresh [ranker](references/prompts.md#ranker) for each returning reviewer on its Stage 1 model. Include all reviews **except its own**, using the original labels. Prepare the following inputs once for Stage 2 only:
+Reviewers check each other's findings but don't rank or score each other: in past runs, models from the same provider consistently ranked each other first, even anonymised.
+
+1. Start a fresh [critic](references/prompts.md#critic) for each returning reviewer on its Stage 1 model. Include all reviews **except its own**, using the original labels. Prepare the following inputs once for Stage 2 only:
    - **Code reviews (diffs, PRs, files or folders):** copy only `## Findings` and `## Open questions` verbatim from each anonymised review. Preserve finding numbers, severity, locations, reasoning, evidence and fixes. Don't summarise. Omit `## Verdict`, `## Viability` and `## Strengths`.
-   - **Other targets, including plans, plan files and ideas:** use complete anonymised reviews so rankers can weigh the trade-offs.
-
-   With only two reviews, use the same inputs but remove the ranking request and `FINAL RANKING` instructions; still exchange critiques.
-2. Save each candidate in `io/` and run `<helper> check <run> <author-label> <candidate-path>`. This checks for a non-empty critique and, when ranking, exactly one occurrence of each other label on the final ranking line. Copy only passing candidates to `stage2/<author-label>.md`.
-3. On invalid output, runner error or timeout (stop after 15 minutes), retry once. If both attempts fail, report the missing critique but keep the Stage 1 review and ballots for it. Never mark a reviewer `UNAVAILABLE` for this. Report file or helper errors separately; don't mistake them for invalid votes.
+   - **Other targets, including plans, plan files and ideas:** use complete anonymised reviews so critics can weigh the trade-offs.
+2. **A critique has failed** if the runner errors, it returns nothing, it hasn't finished after 15 minutes (stop it), or its output is missing `## Confirmed`, `## Wrong or overstated` or `## New findings`. Retry once. If it fails again, report the missing critique but keep that reviewer's Stage 1 review. Never mark a reviewer `UNAVAILABLE` for this.
 
 ### Stage 3: Chair's verdict
 
-Run `<helper> scores <run>` even with `--light`. Check `total` matches the accepted Stage 1 count. The helper scales each review's Borda points against the maximum possible from valid ballots covering it (0–10, one decimal). Ties have equal weight. `null` means `N/A`; an empty `scores` object means no ranking. Omit ranking instructions and the score column in that case. Stop and report any bookkeeping error rather than guessing.
-
-Start a separate chair using the [chair prompt](references/prompts.md#chair) and [report format](references/report-format.md). Supply the brief, **complete anonymised Stage 1 reviews** (never the Stage 2 extracts), scores by label and similarly scrubbed Stage 2 critiques headed `Critique by Review <X>` using the author's Stage 1 label. Keep the mapping private.
+Start a separate chair using the [chair prompt](references/prompts.md#chair) and [report format](references/report-format.md). Supply the brief, **complete anonymised Stage 1 reviews** (never the Stage 2 extracts) and similarly scrubbed Stage 2 critiques headed `Critique by Review <X>` using the author's Stage 1 label. Keep the mapping private.
 
 The chair returns the report in that format, using review labels wherever a model goes. The headline verdict and score are the chair's own, not an average of the reviewers'.
 
@@ -194,11 +191,11 @@ The chair returns the report in that format, using review labels wherever a mode
 
 ### Finish the transcript and report
 
-On completion or early exit after reviews start, run `<helper> archive <run> <scratch>` to copy the original label-named responses byte for byte. **If there is no verdict**, add `--failure "<reason and run details>"` to that same command. Include the label-to-model and emphasis key, available peer scores, unavailable reviewers and missing critiques. Show the generated `verdict.md` without inventing a verdict. Report any archive failure and retain the originals.
+On completion or early exit after reviews start, run `<helper> archive <run> <scratch>` to copy the original label-named responses byte for byte. **If there is no verdict**, add `--failure "<reason and run details>"` to that same command. Include the label-to-model and emphasis key, unavailable reviewers and missing critiques. Show the generated `verdict.md` without inventing a verdict. Report any archive failure and retain the originals.
 
 Write `<scratch>/mapping.md` with label → provider → model → emphasis, chair, PR head/base SHAs or snapshot tree if applicable, missing providers, unavailable reviewers, missing critiques, retries and failures. Only after successful archiving remove the temporary stage copies.
 
-For a successful verdict, replace label references with models, fill in emphases, chair, missing providers and transcript path. Add missing critiques and a row for each `UNAVAILABLE` reviewer (mark it in the model column if scores are omitted), plus a `Not verified` bullet explaining the lost opinion. Save the finished report as `<scratch>/verdict.md` and show it to the user.
+For a successful verdict, replace label references with models, fill in emphases, chair, missing providers and transcript path. Add missing critiques and a row for each `UNAVAILABLE` reviewer, plus a `Not verified` bullet explaining the lost opinion. Save the finished report as `<scratch>/verdict.md` and show it to the user.
 
 ## Options
 
