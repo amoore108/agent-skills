@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from skills.council.scripts.ranking import archive, ballot, labels, results
+from skills.council.scripts.transcript import archive, labels
 
 
 class CouncilTests(unittest.TestCase):
@@ -19,47 +19,23 @@ class CouncilTests(unittest.TestCase):
                 f"## Findings\r\nEvidence {author} — keep this.\r\n".encode()
             )
 
-    def critique(self, author, order):
-        text = "Checked the evidence."
-        if order:
-            text += "\nFINAL RANKING: " + ", ".join(order)
-        ballot(text, author, [p.stem for p in (self.run / "stage1").glob("*.md")])
-        (self.run / "stage2" / f"{author}.md").write_text(text)
+    def critique(self, author):
+        (self.run / "stage2" / f"{author}.md").write_text("## Confirmed\nNone")
 
-    def test_five_reviewers(self):
-        authors = labels(5)
-        self.assertCountEqual(authors, "ABCDE")
-        self.reviews(authors)
-        for author in authors:
-            self.critique(author, "ABCDE".replace(author, ""))
-        self.assertEqual(results(self.run)["scores"],
-                         {"A": 10, "B": 7.5, "C": 5, "D": 2.5, "E": 0})
+    def test_labels_are_unique_letters(self):
+        for count in range(2, 6):
+            with self.subTest(count=count):
+                self.assertCountEqual(labels(count), "ABCDE"[:count])
 
-    def test_two_reviews_keep_critiques_without_scores(self):
+    def test_archive_rejects_unexpected_files(self):
         self.reviews("AB")
-        for author in "AB":
-            self.critique(author, "")
-        self.assertEqual(results(self.run), {"total": 2, "scores": {}})
-
-    def test_failed_reviewer_does_not_count(self):
-        self.reviews("ACD")
-        self.critique("A", "CD")
-        self.critique("C", "DA")
-        self.critique("D", "AC")
-        self.assertEqual(results(self.run), {"total": 3, "scores": dict.fromkeys("ACD", 5)})
-
-    def test_bad_ballots_excluded_and_retry_accepted(self):
-        self.reviews("ABC")
-        for order in ("BB", "BA", "BD", "B", ""):
-            with self.subTest(order=order), self.assertRaises(ValueError):
-                self.critique("A", order)
-        self.assertEqual(results(self.run)["scores"], {})
-        self.critique("A", "BC")
-        self.assertEqual(results(self.run)["scores"], {"A": None, "B": 10, "C": 0})
+        (self.run / "stage1" / "gemini.md").write_text("Named after its model")
+        with self.assertRaises(ValueError):
+            archive(self.run, self.run)
 
     def test_chair_failure_preserves_originals_without_a_score(self):
         self.reviews("AB")
-        self.critique("A", "")
+        self.critique("A")
         scratch = self.run / "transcript"
         scratch.mkdir()
         archive(self.run, scratch, "Chair timed out twice.")

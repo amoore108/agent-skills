@@ -1,6 +1,6 @@
 # Runners
 
-Read only the section for your host. Use the same runner rules for reviewers, rankers and the chair.
+Read only the section for your host. Use the same runner rules for reviewers, critics and the chair.
 
 ## GitHub Copilot
 
