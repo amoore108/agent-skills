@@ -36,26 +36,27 @@ Based on Karpathy's [LLM Council](https://github.com/karpathy/llm-council). Full
 /council src/components/Header    # files or folders
 /council should we move to GraphQL for the mobile API?
 /council #123 --light             # skip peer ranking
-/council #123 --only correctness,security
+/council #123 focus on accessibility
+/council #123 --models <model>,<model>
 ```
 
 > [!WARNING]
-> `council` runs one sub-agent per seat plus a peer-ranking round and a chair, so a single run can cost many times more than a normal review. Use `--light` or fewer seats (`--only`) to keep it cheaper.
+> `council` runs one sub-agent per reviewer (three by default) plus a peer-ranking round and a chair, so a single run can cost many times more than a normal review. Use `--light` to keep it cheaper.
 
 ### Requirements
 
 Install the whole skill directory, including `references/` and `scripts/`. Both hosts need **Python 3.8+** (`python3`, standard library only) for anonymous labels, ballot checks, scoring and transcript archiving.
 
-The council uses models from Anthropic, OpenAI and Google. Before sharing private material with another provider or through another service, it asks you to confirm the final reviewers and chair. Unknown visibility counts as private. If confirmation is needed but unavailable, the run stops.
+By default the council has one reviewer each from Anthropic, OpenAI and Google. `--models` replaces them with the 2 to 5 models you name. Before sharing private material with another provider or through another service, it asks you to confirm the final reviewers and chair. Unknown visibility counts as private. If confirmation is needed but unavailable, the run stops.
 
 - **GitHub Copilot (CLI or app):** Copilot can start sub-agents on models in your plan.
-- **Claude Code:** it can only start Anthropic sub-agents, so other providers' seats run through a CLI in the shell. Install at least one:
+- **Claude Code:** it can only start Anthropic sub-agents, so other providers' reviewers run through a CLI in the shell. Install at least one:
   - [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli) (`copilot`), which covers OpenAI and Google models.
   - [Codex CLI](https://github.com/openai/codex) (`codex`), which covers OpenAI models only.
 
-  Codex can't list its models, so with Codex alone the council uses Codex's configured default model for one OpenAI seat. Name a model with `--models` (for example `--models architecture=<model>`) to seat the second.
+  Codex can't list its models, so with Codex alone the council uses Codex's configured default model as the OpenAI reviewer, unless you name one with `--models`.
 
-  Without either, only the Anthropic seats have a model. You can still put Claude models on the other seats with `--models` (they then run as Claude sub-agents), but the skill reports that as a fallback, not a real council.
+  Without either, only Anthropic is available, so the council stops. You can still name two or more Claude models with `--models`, but the skill reports that as a fallback, not a real council.
 
 For code and PRs, peer reviewers receive only the other reviewers' findings and open questions to reduce token use. For plans and ideas, they receive full reviews. The chair always receives full anonymised reviews.
 
